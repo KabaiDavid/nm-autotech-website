@@ -1,0 +1,64 @@
+{
+  "clutch-macro": {
+    "width": 1600,
+    "height": 1200,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQBACdASoYABIAPu1gpk6ppSMiMBgMATAdiWcAuwAIf5RzApivUwLsYk6bSeAA/aATyJqb+oKYQZfbY2IE0jjV5Z53tPGofJcKyT7fdsemYXD0ZprviehA/2/uzzQrRW/ZYAAA"
+  },
+  "crankcase-open": {
+    "width": 1200,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABwBQCdASoYACAAPtFWoU2oJSMiN+gBABoJZwAAb0NvXlW/MsxeT8q+BOH6roZ6V/tRG+UAAP4y1gj8GC7dQ6dYwioiuqbBVJ2aBKqf6QpurTXT1BrGU7Y/sA7frrhWoFSSjQ+64vyiNxVYaddG+q3x9LXnYqXrP5wuVy8rjXrTS6AVleGQAA=="
+  },
+  "engine-flatlay": {
+    "width": 864,
+    "height": 1152,
+    "widths": [
+      480,
+      800,
+      864
+    ],
+    "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAQBQCdASoYACAAPu1eqU2ppKOiMBgMATAdiWkAAB+OEu/hDS76VC4lhJtTIyclWCXAAMoWdWZRg+t/AnyCPyPC4JX+QYXT9JZyNg8t+SSA4aMATwBf3ewz8I4hzUNgdbHjgmDY2oSsmhe75heRfWn+e8ruE3q0WxnQUAAA"
+  },
+  "gearcase-cover": {
+    "width": 1200,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQBQCdASoYACAAPu1gpk4ppSMiMBgMATAdiWcAz2Qv2GR1bZ2rZQezekHpGfcBfK6b1ZUOKBFAAMyIfKnPXbgHdeC442IuEPPEMeVMXy10xrE+Gty8rNVLx18IebDccatI7DfXeWyxASdHuUssUAVIKfIS02NM4xF1mevZwHquLeN5NlfJeCwAAAA="
+  },
+  "workshop-bench": {
+    "width": 1600,
+    "height": 1200,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBQCdASoYABIAPu1urU8ppyQiMBgIATAdiWkAACnVoKl7JW7gT5+cylH0v8MErMcAAP7L/r0SiAY7PkvmigO8mk0sdXep+vQ5HRX0WYSuD1qHNpMfvapd7nEQO+0yxRAQAA=="
+  },
+  "workshop-garage": {
+    "width": 1200,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwBACdASoYACAAPu1uq1GppiOiqAqpMB2JaQAAgfnV/aEWiEJ1IVTr5KYYvOMAAP7D2ahOXcWn9qbm4WKLMDlAasqwWXIQsaFjIxoslNH+lqYHJmamIK2lhmh66PFKDQ+rq5wTKFUjcpxzGIBIZfU8qtOPEwpE8PmgAA=="
+  }
+}

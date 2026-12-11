@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NM AUTOTECH — ATV, Quad &amp; Motorcycle Engine Technology</title>
+    <meta name="description" content="NM AUTOTECH — mechanical technology and repair for ATVs, quads and motorcycles. Engines taken apart, understood and rebuilt with precision." />
+    <meta name="theme-color" content="#060708" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NM AUTOTECH — Engineered for performance" />
+    <meta property="og:description" content="Mechanical technology and repair for ATVs, quads and motorcycles." />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" id="ld-business">
+      { "@context": "https://schema.org", "@type": "AutoRepair", "name": "NM AUTOTECH", "image": "/og-image.jpg", "description": "Mechanical technology and repair for ATVs, quads and motorcycles." }
+    </script>
+    <script>
+      // Pre-paint flags: reduced motion & WebGL support decide the experience before CSS lays out.
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced-motion');
+        try {
+          var c = document.createElement('canvas');
+          if (!(c.getContext('webgl2') || c.getContext('webgl'))) d.classList.add('no-webgl');
+        } catch (e) { d.classList.add('no-webgl'); }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#about">Skip to content</a>
+
+    <!-- ═══ Loader ═══ -->
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader__inner">
+        <svg class="loader__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path class="loader__frame" d="M14 4h36l10 10v36L50 60H14L4 50V14z" />
+          <path class="loader__nm" d="M17 44V20l13 24V20M35 44V20l7 14 7-14v24" />
+        </svg>
+        <p class="loader__word">NM AUTOTECH</p>
+        <p class="loader__status"><span id="loader-status">Calibrating</span></p>
+      </div>
+      <div class="loader__foot">
+        <span class="mono">AUREVIA × NM AUTOTECH</span>
+        <span class="loader__count mono" id="loader-count">000</span>
+      </div>
+      <div class="loader__bar"><span id="loader-bar"></span></div>
+    </div>
+
+    <!-- ═══ Navigation ═══ -->
+    <header class="nav" id="nav">
+      <a class="nav__brand" href="#top" data-nav aria-label="NM AUTOTECH — home">
+        <svg class="nav__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 4h36l10 10v36L50 60H14L4 50V14z" />
+          <path d="M17 44V20l13 24V20M35 44V20l7 14 7-14v24" />
+        </svg>
+        <span class="nav__word">NM AUTOTECH</span>
+      </a>
+      <p class="nav__section mono" aria-hidden="true"><span id="nav-index">01</span><span class="nav__sep"></span><span id="nav-label">Engineered for performance</span></p>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#top" data-nav>Home</a>
+        <a href="#about" data-nav>About</a>
+        <a href="#services" data-nav>Services</a>
+        <a href="#workshop" data-nav>Workshop</a>
+        <a href="#contact" data-nav class="nav__cta">Contact</a>
+      </nav>
+      <button class="nav__toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <div class="menu" id="menu" aria-hidden="true" inert>
+      <nav class="menu__links" aria-label="Mobile">
+        <a href="#top" data-nav><span class="mono">01</span>Home</a>
+        <a href="#about" data-nav><span class="mono">02</span>About</a>
+        <a href="#services" data-nav><span class="mono">03</span>Services</a>
+        <a href="#workshop" data-nav><span class="mono">04</span>Workshop</a>
+        <a href="#contact" data-nav><span class="mono">05</span>Contact</a>
+      </nav>
+      <p class="menu__foot mono">ATV · QUAD · MOTORCYCLE</p>
+    </div>
+
+    <main id="main">
+      <!-- ═══ 01–03 · Cinematic stage: hero → machine → disassembly ═══ -->
+      <section class="stage" id="top" aria-label="NM AUTOTECH — engineered for performance">
+        <div class="stage__sticky">
+          <canvas class="stage__canvas" id="stage-canvas" aria-hidden="true"></canvas>
+          <div class="stage__fallback" aria-hidden="true">
+            <img data-media="workshop-garage" alt="" sizes="100vw" data-eager>
+          </div>
+          <div class="stage__labels" id="stage-labels"></div>
+          <div class="stage__vignette" aria-hidden="true"></div>
+
+          <!-- Hero -->
+          <div class="chapter chapter--hero" data-chapter="hero">
+            <p class="eyebrow mono" data-intro><span class="eyebrow__dash"></span>ATV · Quad · Motorcycle — Mechanical technology</p>
+            <h1 class="hero__title">
+              <span class="line"><span data-intro>Engineered</span></span>
+              <span class="line"><span data-intro>for performance.</span></span>
+            </h1>
+            <p class="hero__sub" data-intro>Precision. Power. Performance. <br />Every detail matters.</p>
+            <div class="hero__actions" data-intro>
+              <button class="btn btn--primary" type="button" data-goto="machine">
+                <span>Explore our world</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7" /></svg>
+              </button>
+              <a class="btn btn--ghost" href="#contact" data-nav><span>Contact the workshop</span></a>
+            </div>
+          </div>
+          <div class="hero__scroll mono" data-chapter="hint" aria-hidden="true">
+            <span>Scroll to disassemble</span><i></i>
+          </div>
+
+          <!-- Machine -->
+          <div class="chapter chapter--right" data-chapter="machine">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>02 — The machine</p>
+            <h2 class="chapter__title">Four wheels.<br />One heart.</h2>
+            <p class="chapter__body">An ATV is a compact system — frame, suspension, driveline and bodywork — built around a single engine. Real repair begins with understanding how every part works with the rest.</p>
+          </div>
+
+          <!-- Surface -->
+          <div class="chapter chapter--left" data-chapter="surface">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>03 — Beyond the surface</p>
+            <h2 class="chapter__title">Panels off.<br />Frame aside.</h2>
+            <p class="chapter__body">Strip away the plastics, the wheels and the chassis, and what remains is the reason the machine moves.</p>
+          </div>
+
+          <!-- Exploded -->
+          <div class="chapter chapter--left" data-chapter="exploded">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>03.1 — Exploded view</p>
+            <h2 class="chapter__title"><span id="part-count">00</span> components.<br />One purpose.</h2>
+            <p class="chapter__body">Crankcase, crankshaft, piston, cylinder, head, camshafts, timing chain, CVT, clutch, gearbox, bearings. Each with its own job, its own tolerance and its own way to fail.</p>
+          </div>
+
+          <!-- Component detail -->
+          <div class="focus" data-chapter="focus" aria-live="polite">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>03.2 — Component detail <span class="focus__count"><span id="focus-index">01</span> / 05</span></p>
+            <h2 class="focus__title" id="focus-title">Piston, rod &amp; cylinder</h2>
+            <p class="focus__body" id="focus-body"></p>
+            <dl class="focus__spec" id="focus-spec"></dl>
+          </div>
+
+          <!-- Reassembly -->
+          <div class="chapter chapter--center" data-chapter="reassembly">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>03.3 — Reassembly</p>
+            <h2 class="chapter__title">Back together.<br />Precisely.</h2>
+            <p class="chapter__body">Taking an engine apart is half the work. Putting it back together is where precision shows.</p>
+          </div>
+
+          <!-- Progress rail -->
+          <div class="rail" aria-hidden="true">
+            <div class="rail__track"><span class="rail__fill" id="rail-fill"></span></div>
+            <ol class="rail__steps mono">
+              <li data-step="0.08">Machine</li>
+              <li data-step="0.28">Surface</li>
+              <li data-step="0.47">Exploded</li>
+              <li data-step="0.62">Components</li>
+              <li data-step="0.885">Assembly</li>
+            </ol>
+          </div>
+          <p class="stage__note mono" aria-hidden="true">Real-time 3D illustration · not a specific vehicle model</p>
+        </div>
+      </section>
+
+      <!-- ═══ 04 · Engineering details — the real thing ═══ -->
+      <section class="section details" id="about" aria-labelledby="details-title">
+        <div class="container">
+          <header class="section__head">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>04 — Engineering details</p>
+            <h2 class="section__title" id="details-title" data-split>The model above is an illustration. This is the real thing.</h2>
+            <p class="section__lead" data-reveal>A complete single-cylinder engine, stripped down to its components and laid out on one tray in the NM AUTOTECH workshop. Hover or tap the markers to identify each part.</p>
+          </header>
+
+          <div class="flatlay">
+            <figure class="flatlay__figure" data-reveal="image">
+              <div class="flatlay__frame reveal-frame" id="flatlay">
+                <img data-media="engine-flatlay" alt="A fully dismantled single-cylinder ATV engine laid out on a steel tray: cylinder head, cylinder, valves and springs, camshafts, timing chain, piston, crankcase halves, crankshaft, CVT pulleys and belt, clutch, flywheel, stator and gearbox shafts." sizes="(min-width: 1000px) 52vw, 100vw">
+              </div>
+              <figcaption class="mono">FIG. 04 — Engine teardown, NM AUTOTECH workshop</figcaption>
+            </figure>
+            <div class="flatlay__index">
+              <p class="mono flatlay__hint">Component index</p>
+              <ol class="flatlay__list" id="flatlay-list"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 05 · The workshop ═══ -->
+      <section class="section workshop" id="workshop" aria-labelledby="workshop-title">
+        <div class="workshop__hero">
+          <div class="workshop__media" data-parallax-frame>
+            <img data-media="workshop-garage" alt="The NM AUTOTECH workshop bay with several black ATVs in for service under bright overhead light." sizes="100vw" class="parallax-img">
+          </div>
+          <div class="workshop__overlay container">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>05 — The workshop</p>
+            <h2 class="workshop__title" id="workshop-title" data-split>A dedicated ATV &amp; quad workshop.</h2>
+          </div>
+        </div>
+        <div class="container workshop__split">
+          <figure class="workshop__bench" data-reveal="image">
+            <div class="reveal-frame"><img data-media="workshop-bench" alt="An engine rebuild in progress on the workbench: crankcase with cylinder, crankshaft and cylinder head, in front of a wall of hand and power tools." sizes="(min-width: 1000px) 56vw, 100vw"></div>
+            <figcaption class="mono">FIG. 05 — Rebuild bench</figcaption>
+          </figure>
+          <div class="workshop__copy">
+            <h3 class="h3" data-split>Built for engine work.</h3>
+            <p data-reveal>A service bay sized for ATVs and quads, a tool wall within arm's reach, and a bench where engines are taken apart, cleaned, inspected and rebuilt.</p>
+            <ul class="facts" data-reveal-list>
+              <li><span class="mono">A</span>Dedicated ATV &amp; quad service bay</li>
+              <li><span class="mono">B</span>Engine rebuild bench</li>
+              <li><span class="mono">C</span>Hand and power tools, organised on the wall</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 06 · Our expertise ═══ -->
+      <section class="section services" id="services" aria-labelledby="services-title">
+        <div class="container">
+          <header class="section__head section__head--split">
+            <div>
+              <p class="eyebrow mono"><span class="eyebrow__dash"></span>06 — Our expertise</p>
+              <h2 class="section__title" id="services-title" data-split>What we work on.</h2>
+            </div>
+            <div>
+              <p class="section__lead" data-reveal>Mechanical technology for <span id="vehicle-list">ATVs, quads and motorcycles</span> — from the first diagnosis to the last torque setting.</p>
+              <p class="draft-note mono" id="services-note" hidden><span class="draft-dot"></span>Draft list, compiled from workshop photography — to be confirmed by NM AUTOTECH</p>
+            </div>
+          </header>
+          <ol class="services__list" id="services-list"></ol>
+        </div>
+      </section>
+
+      <!-- ═══ 07 · Precision in every detail ═══ -->
+      <section class="section precision" id="precision" aria-labelledby="precision-title">
+        <div class="precision__pin">
+          <div class="container precision__head">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>07 — Precision in every detail</p>
+            <h2 class="section__title" id="precision-title" data-split>Close enough to see the wear.</h2>
+          </div>
+          <div class="precision__track" id="precision-track">
+            <figure class="macro macro--wide">
+              <div class="macro__frame"><img data-media="clutch-macro" alt="Clutch side of a TGB ATV engine with the cover removed, showing the clutch hub, gears and gasket face." sizes="(min-width: 1000px) 60vw, 92vw"></div>
+              <figcaption><span class="mono">07.1</span>Clutch side, cover removed</figcaption>
+            </figure>
+            <figure class="macro macro--tall">
+              <div class="macro__frame"><img data-media="crankcase-open" alt="Open crankcase with crankshaft, connecting rod, cam chain and chain guides, with pistons beside it on the bench." sizes="(min-width: 1000px) 32vw, 92vw"></div>
+              <figcaption><span class="mono">07.2</span>Crankshaft, rod &amp; cam chain</figcaption>
+            </figure>
+            <figure class="macro macro--tall">
+              <div class="macro__frame"><img data-media="gearcase-cover" alt="Gear case on a quad in the frame, showing ball bearings, a drive gear and the gasket surface." sizes="(min-width: 1000px) 32vw, 92vw"></div>
+              <figcaption><span class="mono">07.3</span>Bearings &amp; gear case, in the frame</figcaption>
+            </figure>
+            <figure class="macro macro--wide">
+              <div class="macro__frame macro__frame--crop"><img data-media="workshop-bench" alt="Close view of a cylinder head with valve train exposed, on the rebuild bench." sizes="(min-width: 1000px) 60vw, 92vw"></div>
+              <figcaption><span class="mono">07.4</span>Cylinder head &amp; valve train</figcaption>
+            </figure>
+            <div class="precision__end">
+              <p class="h3">Every part<br />accounted for.</p>
+              <a class="btn btn--ghost" href="#contact" data-nav><span>Talk to the workshop</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 08 · Contact ═══ -->
+      <section class="section contact" id="contact" aria-labelledby="contact-title">
+        <div class="container contact__grid">
+          <div class="contact__intro">
+            <p class="eyebrow mono"><span class="eyebrow__dash"></span>08 — Contact</p>
+            <h2 class="contact__title" id="contact-title" data-split>Bring us your machine.</h2>
+            <dl class="contact__details" id="contact-details"></dl>
+          </div>
+          <form class="form" id="contact-form" novalidate>
+            <div class="field">
+              <input id="f-name" name="name" type="text" autocomplete="name" placeholder=" " required />
+              <label for="f-name">Your name</label>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <input id="f-reply" name="reply" type="text" autocomplete="email" placeholder=" " required />
+              <label for="f-reply">Email or phone</label>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <input id="f-vehicle" name="vehicle" type="text" placeholder=" " />
+              <label for="f-vehicle">Vehicle — make, model, year</label>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+            <div class="field field--area">
+              <textarea id="f-message" name="message" rows="4" placeholder=" " required></textarea>
+              <label for="f-message">What's going on with it?</label>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+            <div class="form__foot">
+              <button class="btn btn--primary" type="submit">
+                <span>Send enquiry</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
+              </button>
+              <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══ 09 · Footer ═══ -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__top">
+          <div class="footer__col">
+            <p class="mono footer__label">Navigate</p>
+            <a href="#top" data-nav>Home</a>
+            <a href="#about" data-nav>About</a>
+            <a href="#services" data-nav>Services</a>
+            <a href="#workshop" data-nav>Workshop</a>
+            <a href="#contact" data-nav>Contact</a>
+          </div>
+          <div class="footer__col" id="footer-contact">
+            <p class="mono footer__label">Workshop</p>
+          </div>
+          <div class="footer__col" id="footer-social">
+            <p class="mono footer__label">Follow</p>
+          </div>
+          <button class="footer__top-btn mono" type="button" data-goto="top">Back to top ↑</button>
+        </div>
+        <p class="footer__word" aria-hidden="true">NM AUTOTECH</p>
+        <div class="footer__bottom mono">
+          <span>© <span id="year">2026</span> NM AUTOTECH</span>
+          <span>ATV · Quad · Motorcycle</span>
+          <span>Design &amp; engineering — AUREVIA</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
