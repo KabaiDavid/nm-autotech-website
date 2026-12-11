@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
-import media from './src/content/media.json';
+import { existsSync } from 'node:fs';
+import media from './src/content/media.json' with { type: 'json' };
+import vehicle from './src/content/vehicle.json' with { type: 'json' };
 
 type MediaEntry = { width: number; height: number; widths: number[]; lqip: string };
 const manifest = media as Record<string, MediaEntry>;
@@ -40,8 +42,18 @@ function responsiveMedia(): Plugin {
   };
 }
 
+/**
+ * The scanned vehicle replaces the procedural illustration only when both
+ * optimised GLBs exist (npm run model). NM_SCAN=0 forces the illustration.
+ */
+const scanAvailable =
+  process.env.NM_SCAN !== '0' &&
+  existsSync(`public${vehicle.asset.desktop}`) &&
+  existsSync(`public${vehicle.asset.mobile}`);
+
 export default defineConfig({
   plugins: [responsiveMedia()],
+  define: { __SCAN_AVAILABLE__: JSON.stringify(scanAvailable) },
   build: {
     target: 'es2020',
     cssMinify: true,
@@ -49,6 +61,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
+          if (/node_modules\/three\/examples\/jsm\/(loaders|libs)\//.test(id)) return 'three-gltf';
           if (id.includes('node_modules/three')) return 'three';
           if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) return 'motion';
         },

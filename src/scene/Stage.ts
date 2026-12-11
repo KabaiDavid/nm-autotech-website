@@ -1,10 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { createMaterials } from './materials';
-import { buildQuad, type QuadRig } from './quad';
-import { quality } from './geometry';
 import type { Part } from './Part';
-import { focusSlots } from '../content/components';
+import type { CamKey, VehicleRig } from './rig';
 import { clamp, lerp, smoothstep, bell, easeInOutCubic } from '../utils/math';
 
 /**
@@ -18,6 +15,7 @@ export interface StageOptions {
   labelLayer: HTMLElement;
   mobile: boolean;
   reducedMotion: boolean;
+  rig: VehicleRig;
 }
 
 /** Timeline anchors (fractions of the pinned scroll distance). */
@@ -30,28 +28,16 @@ export const T = {
   reassembly: [0.885, 1.0] as const,
 };
 
-interface CamKey {
-  p: number;
-  pos: THREE.Vector3;
-  target: THREE.Vector3;
-  fov: number;
-  shift: number;
-}
-
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-/** Labels shown in the exploded overview; the rest appear with their focus slot. */
-const MOBILE_PRIMARY = new Set(['camshafts', 'cylinder-head', 'cylinder', 'piston', 'crankshaft']);
-const PRIMARY = new Set(['valve-cover', 'camshafts', 'cylinder-head', 'cylinder', 'piston', 'crankshaft', 'magneto-cover', 'cvt-cover', 'drive-belt', 'shift-drum']);
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
-  readonly rig: QuadRig;
+  readonly rig: VehicleRig;
   private opts: StageOptions;
   private keys: CamKey[] = [];
-  private labels: { part: Part; el: HTMLElement; layer: 'outer' | 'engine'; primary: boolean }[] = [];
+  private labels: { part: Part; el: HTMLElement; layer: 'outer' | 'approach' | 'engine'; primary: boolean }[] = [];
   private key!: THREE.SpotLight;
   private rim!: THREE.DirectionalLight;
   private rim2!: THREE.DirectionalLight;
@@ -80,7 +66,7 @@ export class Stage {
 
   constructor(opts: StageOptions) {
     this.opts = opts;
-    quality.segments = opts.mobile ? 32 : 56;
+    this.rig = opts.rig;
     this.renderer = new THREE.WebGLRenderer({
       canvas: opts.canvas,
       antialias: !opts.mobile,
@@ -103,12 +89,10 @@ export class Stage {
     this.scene.background = this.bg.copy(this.bgA);
     this.scene.fog = new THREE.Fog(0x050607, 4.5, 12);
 
-    const materials = createMaterials();
-    this.rig = buildQuad(materials);
     this.scene.add(this.rig.root);
 
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xc9ced4, transparent: true, opacity: 0, depthWrite: false });
-    for (const part of this.rig.parts) part.finalize(part.layer !== 'engine' && !opts.mobile, edgeMat);
+    for (const part of this.rig.parts) part.finalize(this.rig.edges && part.layer !== 'engine' && !opts.mobile, edgeMat);
 
     this.buildEnvironment();
     this.buildLabels();
@@ -253,23 +237,31 @@ export class Stage {
     const layer = this.opts.labelLayer;
     layer.innerHTML = '';
     let n = 0;
-    const mobileKeep = new Set(['crankcase-right', 'crankshaft', 'piston', 'cylinder', 'cylinder-head', 'camshafts', 'drive-pulley', 'mainshaft', 'flywheel', 'timing-chain', 'conrod', 'countershaft', 'shift-drum', 'stator', 'drive-belt', 'driven-pulley', 'clutch', 'valves', 'bearings-right']);
+    const scan = this.rig.kind === 'scan';
+    const { mobileKeep } = this.rig;
+    const primarySet = this.opts.mobile ? this.rig.mobilePrimary : this.rig.primary;
     for (const part of this.rig.parts) {
       if (!part.label) continue;
-      if (this.opts.mobile && part.layer === 'engine' && !mobileKeep.has(part.id)) continue;
+      if (this.opts.mobile && part.layer === 'engine' && mobileKeep && !mobileKeep.has(part.id)) continue;
       const el = document.createElement('div');
       el.className = 'anno';
-      const isEngine = part.layer === 'engine';
-      if (isEngine) n++;
-      el.innerHTML = `<span class="anno__dot"></span><span class="anno__line"></span><span class="anno__text">${isEngine ? `<em>${String(n).padStart(2, '0')}</em>` : ''}${part.label}</span>`;
+      // Illustration: engine parts are numbered and the outer layers are
+      // labelled while they come off. Scan: every assembly is numbered.
+      const numbered = scan || part.layer === 'engine';
+      if (numbered) n++;
+      el.innerHTML = `<span class="anno__dot"></span><span class="anno__line"></span><span class="anno__text">${numbered ? `<em>${String(n).padStart(2, '0')}</em>` : ''}${part.label}</span>`;
       el.setAttribute('aria-hidden', 'true');
       layer.appendChild(el);
-      this.labels.push({ part, el, layer: isEngine ? 'engine' : 'outer', primary: !isEngine || (this.opts.mobile ? MOBILE_PRIMARY : PRIMARY).has(part.id) });
+      const kind = scan ? (this.rig.approach?.has(part.id) ? 'approach' : 'engine') : part.layer === 'engine' ? 'engine' : 'outer';
+      this.labels.push({ part, el, layer: kind, primary: kind === 'outer' || primarySet.has(part.id) });
     }
   }
 
   get componentCount() {
-    return this.rig.parts.filter((p) => p.layer === 'engine').length;
+    return this.rig.componentCount;
+  }
+  get focusSlots() {
+    return this.rig.focusSlots;
   }
 
   // ── Camera path ─────────────────────────────────────────────────────
@@ -279,15 +271,22 @@ export class Stage {
     this.rig.root.updateMatrixWorld(true);
     const box = new THREE.Box3();
     const centre = new THREE.Vector3();
-    const focusKeys: CamKey[] = focusSlots.map((slot, i) => {
+    const slots = this.rig.focusSlots;
+    const reach = this.rig.kind === 'illustration' ? 1.3 : 1;
+    const focusKeys: CamKey[] = slots.map((slot, i) => {
       box.makeEmpty();
-      for (const part of this.rig.parts) if (part.focus === slot.focus) box.expandByObject(part.object);
+      for (const part of this.rig.parts) {
+        if (slot.anchor ? slot.anchor.includes(part.id) : part.focus === slot.focus) box.expandByObject(part.object, false);
+      }
       box.getCenter(centre);
-      const dir = V(...slot.view).normalize();
+      const dir = V(...slot.view);
+      // Scans: look from the side the component is on (e.g. a left-side CVT).
+      if (this.rig.kind === 'scan' && centre.z < -0.05) dir.z = -dir.z;
+      dir.normalize();
       const span = T.focus[1] - T.focus[0];
       return {
-        p: T.focus[0] + span * ((i + 0.5) / focusSlots.length),
-        pos: centre.clone().addScaledVector(dir, slot.distance * 1.3),
+        p: T.focus[0] + span * ((i + 0.5) / slots.length),
+        pos: centre.clone().addScaledVector(dir, slot.distance * reach),
         target: centre.clone(),
         fov: 30,
         shift: 0.15,
@@ -295,19 +294,7 @@ export class Stage {
     });
     this.applyPose(0, true, 0);
 
-    this.keys = [
-      { p: 0.0, pos: V(3.7, 1.3, 4.3), target: V(0.0, 0.5, 0), fov: 27, shift: 0.13 },
-      { p: T.heroEnd, pos: V(3.2, 1.1, 3.8), target: V(0.0, 0.5, 0), fov: 27, shift: 0.08 },
-      { p: 0.16, pos: V(0.8, 0.78, 4.4), target: V(0.0, 0.5, 0), fov: 27, shift: -0.14 },
-      { p: 0.25, pos: V(-2.6, 1.15, 3.6), target: V(0.0, 0.52, 0), fov: 28, shift: -0.12 },
-      { p: 0.335, pos: V(-1.2, 2.7, 4.2), target: V(0.0, 0.6, 0), fov: 30, shift: 0.12 },
-      { p: 0.42, pos: V(1.9, 2.1, 3.4), target: V(-0.03, 0.62, 0), fov: 31, shift: 0.12 },
-      { p: 0.5, pos: V(1.95, 1.5, 2.3), target: V(-0.05, 0.76, 0.0), fov: 32, shift: 0.13 },
-      { p: 0.6, pos: V(2.3, 1.62, 2.1), target: V(-0.05, 0.86, 0.02), fov: 32, shift: 0.14 },
-      ...focusKeys,
-      { p: 0.925, pos: V(1.45, 1.05, 1.7), target: V(-0.03, 0.55, 0), fov: 30, shift: 0.0 },
-      { p: 1.0, pos: V(0.15, 3.45, 0.95), target: V(-0.03, 0.2, 0.42), fov: 30, shift: 0.0 },
-    ];
+    this.keys = this.rig.cameraKeys(focusKeys);
   }
 
   private sampleCamera(p: number, outPos: THREE.Vector3, outTarget: THREE.Vector3) {
@@ -332,6 +319,25 @@ export class Stage {
   }
 
   private applyPose(p: number, silent = false, engineOverride?: number) {
+    // Focus slots
+    const slots = this.rig.focusSlots;
+    const span = T.focus[1] - T.focus[0];
+    const fl = (p - T.focus[0]) / span;
+    let slot = -1;
+    let weight = 0;
+    if (fl >= 0 && fl < 1 && slots.length) {
+      slot = Math.min(slots.length - 1, Math.floor(fl * slots.length));
+      const local = fl * slots.length - slot;
+      weight = smoothstep(0.0, 0.22, local) * (1 - smoothstep(0.82, 1.0, local));
+      if (slot === 0) weight = Math.max(weight, smoothstep(0.0, 0.22, local));
+      if (slot === slots.length - 1) weight = Math.max(weight, 1 - smoothstep(0.6, 1.0, local));
+    }
+    this.focusIndex = slot;
+    this.focusWeight = weight;
+    const focusKey = slot >= 0 ? slots[slot].focus : '';
+
+    if (this.rig.kind === 'scan') return this.applyScanPose(p, silent, focusKey, weight, engineOverride);
+
     const body = smoothstep(T.surface[0], T.surface[1] - 0.04, p);
     const chassis = smoothstep(T.surface[0] + 0.08, T.surface[1] + 0.03, p);
     const eng = this.engineExplode(p);
@@ -339,22 +345,6 @@ export class Stage {
     const chassisOpacity = 1 - smoothstep(0.42, 0.51, p);
     const bodyEdges = bell(0.29, 0.34, 0.41, 0.46, p) * 0.45;
     const chassisEdges = bell(0.36, 0.41, 0.49, 0.53, p) * 0.45;
-
-    // Focus slots
-    const span = T.focus[1] - T.focus[0];
-    const fl = (p - T.focus[0]) / span;
-    let slot = -1;
-    let weight = 0;
-    if (fl >= 0 && fl < 1) {
-      slot = Math.min(focusSlots.length - 1, Math.floor(fl * focusSlots.length));
-      const local = fl * focusSlots.length - slot;
-      weight = smoothstep(0.0, 0.22, local) * (1 - smoothstep(0.82, 1.0, local));
-      if (slot === 0) weight = Math.max(weight, smoothstep(0.0, 0.22, local));
-      if (slot === focusSlots.length - 1) weight = Math.max(weight, 1 - smoothstep(0.6, 1.0, local));
-    }
-    this.focusIndex = slot;
-    this.focusWeight = weight;
-    const focusKey = slot >= 0 ? focusSlots[slot].focus : '';
 
     for (const part of this.rig.parts) {
       const d = part.delay;
@@ -381,6 +371,23 @@ export class Stage {
     }
   }
 
+  /**
+   * Scanned vehicle: nothing fades away — the real parts stay visible.
+   * Engine reveal lifts the bodywork part-way; the exploded view separates
+   * every assembly; reassembly reverses it.
+   */
+  private applyScanPose(p: number, silent: boolean, focusKey: string, weight: number, override?: number) {
+    const back = 1 - smoothstep(T.reassembly[0] + 0.005, 0.975, p);
+    const reveal = smoothstep(T.surface[0], T.surface[1] - 0.02, p);
+    const all = smoothstep(T.exploded[0] - 0.02, 0.56, p);
+    for (const part of this.rig.parts) {
+      const amount = part.layer === 'body' ? (0.45 * reveal + 0.55 * all) * back : all * back;
+      const t = easeInOutCubic(clamp((amount - part.delay * 0.35) / 0.65, 0, 1));
+      part.pose(override ?? t);
+      if (!silent) part.setOpacity(1 - (focusKey && part.focus !== focusKey ? weight * 0.86 : 0));
+    }
+  }
+
   // ── Frame ───────────────────────────────────────────────────────────
   private tmpPos = new THREE.Vector3();
   private tmpTarget = new THREE.Vector3();
@@ -391,9 +398,7 @@ export class Stage {
     const introE = easeInOutCubic(this.intro);
     this.applyPose(p);
 
-    // Engine kinematics: crank turns with scroll (and idles gently).
-    const theta = p * Math.PI * 2 * 9 + (this.opts.reducedMotion ? 0 : time * 0.35);
-    this.rig.engine.setCrankAngle(theta, 0, 0);
+    this.rig.tick?.(p, this.opts.reducedMotion ? 0 : time);
     const roll = -p * 9;
     for (const w of this.rig.wheels) w.rotation.z = roll;
 
@@ -449,13 +454,14 @@ export class Stage {
 
   private updateLabels(p: number) {
     const outerVis = bell(0.29, 0.33, 0.4, 0.43, p);
+    const approachVis = bell(0.15, 0.18, 0.245, 0.27, p);
     const engineVis = bell(0.535, 0.56, 0.603, 0.618, p);
-    const focusKey = this.focusIndex >= 0 ? focusSlots[this.focusIndex].focus : '';
+    const focusKey = this.focusIndex >= 0 ? this.rig.focusSlots[this.focusIndex].focus : '';
     const w = this.width;
     const h = this.height;
     for (const l of this.labels) {
-      let o = l.layer === 'outer' ? outerVis : l.primary ? engineVis : 0;
-      if (l.layer === 'engine' && focusKey && l.part.focus === focusKey) o = Math.max(o, this.focusWeight);
+      let o = l.layer === 'outer' ? outerVis : l.layer === 'approach' ? Math.max(approachVis, l.primary ? engineVis : 0) : l.primary ? engineVis : 0;
+      if (l.layer !== 'outer' && focusKey && l.part.focus === focusKey) o = Math.max(o, this.focusWeight);
       if (o < 0.01) {
         if (l.el.style.opacity !== '0') l.el.style.opacity = '0';
         continue;

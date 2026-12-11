@@ -383,8 +383,11 @@ body::after {
 .focus__spec div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .focus__spec dt { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
 .focus__spec dd { color: var(--silver); font-size: 0.86rem; text-align: right; }
-.focus.is-swapping .focus__title, .focus.is-swapping .focus__body, .focus.is-swapping .focus__spec { opacity: 0; transform: translateY(8px); }
-.focus__title, .focus__body, .focus__spec { transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+.focus__photo { margin: 22px 0 0; }
+.focus__photo img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background-size: cover; filter: grayscale(0.25) contrast(1.05); }
+.focus__photo figcaption { margin-top: 8px; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+.focus.is-swapping .focus__title, .focus.is-swapping .focus__body, .focus.is-swapping .focus__spec, .focus.is-swapping .focus__photo { opacity: 0; transform: translateY(8px); }
+.focus__title, .focus__body, .focus__spec, .focus__photo { transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
 
 .rail {
   position: absolute; z-index: 4; right: var(--pad); top: 50%; translate: 0 -50%;
@@ -626,6 +629,7 @@ body::after {
   .chapter--hero { padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .focus { left: var(--pad); right: var(--pad); width: auto; top: auto; bottom: max(36px, 5vh); translate: none; }
   .focus__spec { display: none; }
+  .focus__photo { display: none; }
   .focus__title { margin: 12px 0 10px; }
   .focus__body { font-size: 0.9rem; }
   .rail { top: calc(var(--nav-h) + 12px); translate: none; height: auto; }
@@ -685,3 +689,5 @@ body::after {
 .reduced-motion [data-reveal='image'].is-in { opacity: 1; }
 .reduced-motion [data-reveal='image'] .reveal-frame img { transform: none; }
 .reduced-motion .macro__frame img { transform: none; }
+
+.footer__trademark { margin-top: 18px; font-size: 0.6rem; letter-spacing: 0.1em; line-height: 1.7; color: var(--text-dim); max-width: 70ch; }

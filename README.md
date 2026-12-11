@@ -15,6 +15,7 @@ npm run dev        # local dev server (http://localhost:5173)
 npm run build      # type-check + production build into dist/
 npm run preview    # serve dist/ on http://localhost:4173
 npm run images     # re-encode photos from assets-src/photos (needs sharp)
+npm run model      # validate + optimise the 3D scan GLB (see below)
 ```
 
 `dist/` is a fully static site and can be served by any static host.
@@ -62,9 +63,30 @@ Every contact field is `null` until it is filled in. While it is `null` the page
 3. **Contact form.** No form backend is connected. Once `contact.email` is set the form opens the visitor's mail app with the message filled in. Until then it says plainly that the message was not sent and offers to copy it. To receive submissions directly, connect a form service (for example Cloudflare Pages Functions, Formspree or Basin) in `src/ui/contactForm.ts`.
 4. **Wordmark.** The "NM" mark in the navigation and the favicon is a provisional typographic mark. Replace it with the official logo if there is one.
 
-## Notes on the 3D scene
+## The 3D vehicle: illustration now, scan when delivered
 
-- The quad and engine are an illustrative model built in code. They are **not** a scan or CAD model of a specific vehicle, and the page labels the scene as such. The photographs are shown as photographs.
+The site supports two vehicles in the same scroll sequence:
+
+| Mode | When | What |
+| --- | --- | --- |
+| Illustration | default | Procedurally modelled quad with a single-cylinder engine. Labelled on the page as an illustration, not a specific vehicle. |
+| Scan | once `public/models/outlander-xtp-1000r.glb` and `-mobile.glb` exist | A 3D scan of a real **2025+ Can-Am Outlander XT-P 1000R**. All its assemblies explode (bodywork, wheels, brakes, suspension, frame, driveline, engine, CVT, intake, exhaust, radiator). The inspection cards pair assemblies with NM AUTOTECH workshop photographs, and a BRP trademark notice appears in the footer. |
+
+The switch happens at build time (`__SCAN_AVAILABLE__` in `vite.config.ts`); `NM_SCAN=0 npm run build` forces the illustration. In illustration mode, the scan code is left out of the bundle.
+
+**Getting the scan in:** give `docs/3d-scan-spec.md` to the scanning service. It sets out the capture plan, the coordinate system, the node names the site needs, the PBR texture maps, the budgets, the acceptance checks and the rights. When the GLB arrives:
+
+```bash
+cp delivery.glb assets-src/models/outlander-xtp-1000r.glb   # git-ignored
+npm run model     # rejects wrong axes/units/missing nodes; writes desktop + mobile GLBs
+npm run build
+```
+
+The pipeline (glTF-Transform + meshoptimizer + sharp) simplifies to 1.5 M / 450 k triangles, converts textures to WebP at 2048 / 1024 px, applies Meshopt compression and enforces size caps (20 / 8 MiB, safely under Cloudflare Pages' 25 MiB file limit).
+
+`scripts/test/make-scan-fixture.mjs` writes a crude box-and-torus GLB that follows the same contract. It exists only to test the pipeline and the scan mode, and must never be deployed.
+
+Other notes:
 - Scene state is a pure function of scroll position, so scrolling backwards reverses everything exactly.
 - Rendering quality adapts: pixel ratio and then shadows are reduced if the frame rate drops. Rendering pauses when the scene is off-screen.
 - With `prefers-reduced-motion`, or when WebGL is not available, a static photographic hero and the plain content are shown instead.
@@ -74,11 +96,14 @@ Every contact field is `null` until it is filled in. While it is `null` the page
 ```
 index.html              page markup (sections 01–09)
 src/main.ts             boot, smooth scroll, chapters, nav, menu, loader
-src/scene/              Three.js stage, quad, engine, materials, geometry helpers
+src/scene/              Three.js stage, vehicle rigs (illustration / scan), quad, engine, materials
+src/content/vehicle.*   scan manifest: node names, explode vectors, labels, focus cards, copy
+docs/3d-scan-spec.md    capture & delivery specification for the scanning service
 src/ui/                 content rendering, contact form, flat-lay hotspots, reveals
 src/content/            editable content + generated media manifest
 src/styles/main.css     design system and layout
 scripts/optimize-images.mjs   photo pipeline (sharp)
+scripts/model.mjs       scan GLB validation + optimisation
 assets-src/photos/      original photographs
 public/media/           generated responsive images (committed so builds don't need sharp)
 ```

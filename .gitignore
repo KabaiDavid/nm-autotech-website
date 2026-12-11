@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 # Build output
 dist
 .wrangler
+
+# Raw 3D scan deliveries (hundreds of MB) — archive outside git; only the
+# optimised GLBs in public/models are committed.
+assets-src/models/

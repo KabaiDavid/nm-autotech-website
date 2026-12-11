@@ -10,7 +10,9 @@ import { renderContent } from './ui/content';
 import { initContactForm } from './ui/contactForm';
 import { initFlatlay } from './ui/flatlay';
 import { initReveals, initParallax } from './ui/reveal';
-import { focusSlots } from './content/components';
+import { focusSlots as illustrationSlots, type FocusSlot } from './content/components';
+import { scanCopy } from './content/vehicle';
+import media from './content/media.json';
 import { bell, smoothstep } from './utils/math';
 import type { Stage } from './scene/Stage';
 
@@ -52,6 +54,17 @@ const scrollToEl = (el: HTMLElement) => scrollToY(el.getBoundingClientRect().top
 
 // ── Content & static UI ───────────────────────────────────────────────
 renderContent();
+
+// Scanned-vehicle mode swaps the vehicle-specific copy before anything animates.
+const scanMode = __SCAN_AVAILABLE__ && webgl;
+if (scanMode) {
+  document.querySelectorAll<HTMLElement>('[data-scan-copy]').forEach((el) => {
+    const html = scanCopy[el.dataset.scanCopy!];
+    if (!html) return;
+    el.innerHTML = html;
+    el.hidden = false;
+  });
+}
 initContactForm();
 initFlatlay();
 
@@ -87,15 +100,33 @@ const focusIndexEl = document.getElementById('focus-index')!;
 const focusTitle = document.getElementById('focus-title')!;
 const focusBody = document.getElementById('focus-body')!;
 const focusSpec = document.getElementById('focus-spec')!;
+const focusTotal = document.getElementById('focus-total')!;
+const focusPhoto = document.getElementById('focus-photo')!;
 let shownFocus = -1;
+const currentSlots = (): FocusSlot[] => stage?.focusSlots ?? illustrationSlots;
+
+type MediaEntry = { width: number; height: number; widths: number[]; lqip: string };
+function photoHTML(name: string, caption: string) {
+  const m = (media as Record<string, MediaEntry>)[name];
+  if (!m) return '';
+  const set = (ext: string) => m.widths.map((w) => `/media/${name}-${w}.${ext} ${w}w`).join(', ');
+  const sizes = '(max-width: 820px) 60vw, 300px';
+  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/media/${name}-${m.widths[0]}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${m.width}" height="${m.height}" alt="" loading="lazy" decoding="async" style="background-image:url(${m.lqip})"></picture><figcaption class="mono">${caption}</figcaption>`;
+}
 
 function setFocusContent(i: number, animate: boolean) {
-  const s = focusSlots[i];
+  const slots = currentSlots();
+  const s = slots[i];
+  if (!s) return;
   const apply = () => {
     focusIndexEl.textContent = s.index;
+    focusTotal.textContent = String(slots.length).padStart(2, '0');
     focusTitle.textContent = s.title;
     focusBody.textContent = s.body;
     focusSpec.innerHTML = s.spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    focusSpec.hidden = s.spec.length === 0;
+    focusPhoto.innerHTML = s.photo ? photoHTML(s.photo.media, s.photo.caption) : '';
+    focusPhoto.hidden = !s.photo;
   };
   if (!animate) return apply();
   focusEl.classList.add('is-swapping');
@@ -141,14 +172,30 @@ function updateOverlay(p: number) {
 
 async function initStage() {
   if (!webgl) return;
+  const mobile = isMobile() || coarse;
   const { Stage } = await import('./scene/Stage');
+  let rig: import('./scene/rig').VehicleRig | null = null;
+  if (scanMode) {
+    try {
+      advance(42, 'Loading 3D scan');
+      const { loadScannedVehicle } = await import('./scene/scanned');
+      rig = await loadScannedVehicle({ mobile, onProgress: (f) => advance(42 + f * 40) });
+    } catch (err) {
+      console.warn('3D scan failed to load; using the illustration.', err);
+    }
+  }
+  if (!rig) {
+    const { createIllustrationRig } = await import('./scene/rig');
+    rig = createIllustrationRig({ mobile });
+  }
   const canvas = document.getElementById('stage-canvas') as HTMLCanvasElement;
   try {
     stage = new Stage({
       canvas,
       labelLayer: document.getElementById('stage-labels')!,
-      mobile: isMobile() || coarse,
+      mobile,
       reducedMotion: reduced,
+      rig,
     });
   } catch (err) {
     console.warn('WebGL stage unavailable, using photographic fallback.', err);
@@ -156,6 +203,7 @@ async function initStage() {
     return;
   }
   document.getElementById('part-count')!.textContent = String(stage.componentCount);
+  setFocusContent(0, false);
   const resize = () => stage!.resize(sticky.clientWidth, sticky.clientHeight);
   resize();
   let rt = 0;

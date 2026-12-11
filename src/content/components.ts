@@ -12,6 +12,10 @@ export interface FocusSlot {
   /** Camera direction from the component (normalised at runtime) and distance. */
   view: [number, number, number];
   distance: number;
+  /** Optional workshop photograph shown with the card (media name from media.json). */
+  photo?: { media: string; caption: string };
+  /** Frame these part ids instead of every part in the focus group. */
+  anchor?: string[];
 }
 
 export const focusSlots: FocusSlot[] = [
