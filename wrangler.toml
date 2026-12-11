@@ -1,0 +1,6 @@
+# Cloudflare Pages configuration (static site — no Worker code).
+# Deploy with Pages, not `wrangler deploy`:
+#   npm run build && npx wrangler pages deploy
+name = "nm-autotech"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-09-01"

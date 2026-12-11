@@ -21,16 +21,26 @@ npm run images     # re-encode photos from assets-src/photos (needs sharp)
 
 ### Deploying to Cloudflare Pages
 
-Dashboard: connect this repository, build command `npm run build`, output directory `dist`.
+This is a static Pages site. It is **not** a Worker, so never use `npx wrangler deploy`.
 
-Or from a terminal with an API token that has the **Cloudflare Pages: Edit** permission:
+Dashboard (Workers & Pages → Create → **Pages** → Import an existing Git repository):
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | *(leave empty — repository root)* |
+| Production branch | the branch that contains this code |
+
+Node 22 is pinned with `.nvmrc`. `wrangler.toml` declares `pages_build_output_dir = "./dist"`, and `public/_headers` sets the cache headers.
+
+From a terminal (API token with **Account › Cloudflare Pages › Edit**):
 
 ```bash
 npm run build
-CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler pages deploy dist --project-name nm-autotech
+npx wrangler pages deploy        # reads wrangler.toml → dist/, project "nm-autotech"
 ```
-
-The resulting `*.pages.dev` URL is public and needs no login.
 
 ## Editing content
 

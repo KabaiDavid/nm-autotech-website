@@ -1,0 +1,14 @@
+# Cloudflare Pages response headers
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Vite output is content-hashed: cache forever
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Photographs (fixed names, re-encoded by `npm run images`)
+/media/*
+  Cache-Control: public, max-age=604800
