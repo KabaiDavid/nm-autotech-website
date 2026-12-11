@@ -10,6 +10,8 @@ from . import geo, spec
 from .geo import V, TAU
 
 RAD = dict(x=0.905, y0=-0.175, y1=0.175, z0=0.505, z1=0.755, depth=0.032)
+NECK_X = RAD['x'] - (RAD['depth'] + 0.012) / 2 - 0.018    # neck centre, behind the tank's rear face
+NECK_UP_Z, NECK_LO_Z = RAD['z1'] - 0.030, RAD['z0'] + 0.070
 C0 = V(spec.CRANK)
 
 
@@ -24,8 +26,9 @@ def radiator():
         z = r['z0'] + (r['z1'] - r['z0']) * i / 26
         for dx in (-1, 1):
             fins.append(geo.box((0.002, r['y1'] - r['y0'] - 0.004, 0.0025), center=(r['x'] + dx * (r['depth'] / 2 + 0.001), cy, z)))
-    necks = [geo.cylinder(0.016, 0.040, seg=16, axis='Y', center=(r['x'], r['y0'] - 0.045, r['z1'] - 0.03)),
-             geo.cylinder(0.016, 0.040, seg=16, axis='Y', center=(r['x'], r['y1'] + 0.045, r['z0'] + 0.03))]
+    # outlet necks leave the side tanks rearward (towards the engine)
+    necks = [geo.cylinder(0.014, 0.040, seg=16, axis='X', center=(NECK_X, r['y0'] - 0.015, NECK_UP_Z)),
+             geo.cylinder(0.014, 0.040, seg=16, axis='X', center=(NECK_X, r['y1'] + 0.015, NECK_LO_Z))]
     cap = geo.cylinder(0.022, 0.018, seg=20, axis='Z', center=(r['x'], r['y0'] - 0.015, r['z1'] + 0.019))
     return core, geo.join(*tanks, *necks, cap), geo.join(*fins)
 
@@ -43,8 +46,8 @@ def fan():
         st = geo.box((0.006, 0.010, 0.11))
         geo.xform(st, Matrix.Translation((x - 0.012, 0, cz)) @ Matrix.Rotation(a, 4, 'X') @ Matrix.Translation((0, 0, 0.055)))
         struts.append(st)
-    motor = geo.lathe([(0.0, 0.0), (0.036, 0.0), (0.036, 0.045), (0.0, 0.045)], seg=24, axis='X')
-    geo.xform(motor, Matrix.Translation((x - 0.050, 0, cz)))
+    motor = geo.lathe([(0.0, 0.0), (0.036, 0.0), (0.036, 0.026), (0.0, 0.026)], seg=24, axis='X')
+    geo.xform(motor, Matrix.Translation((x - 0.028, 0, cz)))
     blades = []
     for i in range(7):
         a = TAU * i / 7
@@ -57,10 +60,13 @@ def fan():
 
 def hoses():
     r = RAD
-    upper = [V((C0.x + 0.050, -0.080, C0.z + 0.245)), V((0.100, -0.112, 0.755)), V((0.300, -0.115, 0.740)), V((0.550, -0.098, 0.722)),
-             V((0.800, -0.090, 0.735)), V((r['x'], r['y0'] - 0.062, r['z1'] - 0.03))]
-    lower = [V((C0.x + 0.168, 0.060, C0.z - 0.025)), V((0.250, 0.080, 0.495)), V((0.450, 0.090, 0.505)), V((0.750, 0.090, 0.505)),
-             V((r['x'], r['y1'] + 0.062, r['z0'] + 0.03))]
+    # both hoses run forward inside or above the front sub-frame and slip
+    # onto the rearward-facing side-tank necks
+    ny0, ny1 = r['y0'] - 0.015, r['y1'] + 0.015
+    upper = [V((C0.x + 0.050, -0.080, C0.z + 0.245)), V((0.100, -0.105, 0.762)), V((0.300, -0.125, 0.755)), V((0.500, -0.130, 0.745)),
+             V((0.680, -0.165, 0.738)), V((0.770, -0.188, NECK_UP_Z + 0.002)), V((0.830, ny0, NECK_UP_Z)), V((NECK_X + 0.008, ny0, NECK_UP_Z))]
+    lower = [V((C0.x + 0.168, 0.060, C0.z - 0.025)), V((0.300, 0.080, 0.500)), V((0.450, 0.088, 0.552)), V((0.640, 0.100, 0.572)),
+             V((0.740, 0.165, NECK_LO_Z + 0.002)), V((0.800, ny1, NECK_LO_Z)), V((0.835, ny1, NECK_LO_Z)), V((NECK_X + 0.008, ny1, NECK_LO_Z))]
     return geo.join(geo.tube(geo.catmull(upper, 8), 0.0155, 16), geo.tube(geo.catmull(lower, 8), 0.0155, 16))
 
 

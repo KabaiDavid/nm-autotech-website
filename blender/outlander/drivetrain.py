@@ -11,7 +11,7 @@ from .geo import V, TAU
 from .suspension import FRONT, REAR, HUB_FACE
 from .transmission import OUT_Z
 
-DIFF_Z = 0.360
+DIFF_Z = 0.400
 
 
 def u_joint(c, axis):

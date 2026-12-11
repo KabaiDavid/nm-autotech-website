@@ -138,7 +138,7 @@ def linq_sockets(points, z_fn):
 
 def front_rack(ctx):
     M = ctx['M']
-    x0, x1 = 0.585, 1.050
+    x0, x1 = 0.600, 1.050
 
     def z_fn(x, y):
         return 1.088 - 0.034 * (x - x0) / (x1 - x0) - 0.010 * (abs(y) / 0.5) ** 4
@@ -310,8 +310,8 @@ def lower_fascia(ctx):
 
 
 # ── side body: footwells, tunnel walls, side panels ──────────────────
-FOOT_PROFILE = [(0.330, 0.640), (0.245, 0.470), (0.185, 0.365), (0.160, 0.345), (0.050, 0.345), (-0.080, 0.345),
-                (-0.205, 0.345), (-0.232, 0.362), (-0.295, 0.490), (-0.340, 0.640)]
+FOOT_PROFILE = [(0.330, 0.640), (0.245, 0.470), (0.185, 0.357), (0.160, 0.337), (0.050, 0.337), (-0.080, 0.337),
+                (-0.205, 0.337), (-0.232, 0.354), (-0.295, 0.490), (-0.340, 0.640)]
 TUNNEL_Y = 0.258
 
 
@@ -340,7 +340,7 @@ def footwell(ctx, side):
     cleats = []
     for (x, y) in ((0.10, 0.33), (0.10, 0.39), (0.10, 0.45), (0.02, 0.36), (0.02, 0.42), (0.02, 0.48),
                    (-0.08, 0.33), (-0.08, 0.39), (-0.08, 0.45), (-0.16, 0.36), (-0.16, 0.42)):
-        cleats.append(geo.box((0.050, 0.020, 0.010), center=(x, s * y, 0.350)))
+        cleats.append(geo.box((0.050, 0.020, 0.010), center=(x, s * y, 0.347)))
     o = geo.obj(f'footwell_{tag}_cleats', geo.join(*cleats), M['plastic_dark_grey'], k, sharp=40, uv=0.05)
     geo.bevel(o, 0.002, 1, 40)
     return k
@@ -353,7 +353,7 @@ def side_panel(ctx, side):
     tag = 'l' if s > 0 else 'r'
     k = geo.component(ctx, f'side_panel_{tag}', 'BODY', V((0.13, s * 0.29, 0.86)),
                       label=('Left' if s > 0 else 'Right') + ' side panel', explode=(0.0, s * 0.50, 0.10), delay=0.04)
-    outline = [(-0.050, 1.032), (0.100, 1.048), (0.220, 1.046), (0.300, 1.000), (0.312, 0.800), (0.300, 0.665),
+    outline = [(-0.050, 1.032), (0.100, 1.048), (0.220, 1.046), (0.318, 1.000), (0.326, 0.800), (0.315, 0.665),
                (0.220, 0.640), (0.100, 0.700), (0.000, 0.800), (-0.055, 0.930)]
     outline = geo.resample_loop(geo.round_poly(outline, 0.035, 4), 72)
 
@@ -389,7 +389,7 @@ def console(ctx):
     # fuel cap and phone-storage lid (BRP: phone storage & USB)
     cap = geo.lathe([(0.0, 0.0), (0.040, 0.0), (0.042, 0.008), (0.036, 0.016), (0.0, 0.018)], seg=32)
     geo.xform(cap, Matrix.Translation((0.11, 0.0, interp(zt, 0.11) + 0.002)))
-    lid = geo.box((0.090, 0.150, 0.010), center=(0.230, 0.0, interp(zt, 0.23) + 0.004))
+    lid = geo.box((0.080, 0.150, 0.010), center=(0.185, 0.0, interp(zt, 0.185) + 0.004))
     o = geo.obj('console_lids', geo.join(cap, lid), M['plastic_dark_grey'], k, sharp=40, uv=0.05)
     geo.bevel(o, 0.003, 2, 40, harden=False)
     return k
@@ -504,7 +504,7 @@ def front_bumper(ctx):
     k = geo.component(ctx, 'front_bumper', 'BODY', V((1.06, 0, 0.82)), label='Front bumper',
                       explode=(0.72, 0.0, 0.04), delay=0.0)
     r = 0.0185
-    half = [V((0.900, 0.522, 1.002)), V((1.010, 0.548, 0.985)), V((1.075, 0.548, 0.952)), V((1.108, 0.515, 0.880)),
+    half = [V((0.945, 0.480, 1.048)), V((1.015, 0.548, 1.018)), V((1.075, 0.548, 0.952)), V((1.108, 0.515, 0.880)),
             V((1.110, 0.430, 0.800)), V((1.090, 0.300, 0.718)), V((1.075, 0.200, 0.690)), V((1.075, 0.0, 0.690))]
     loop = half + mirror_pts(list(reversed(half[:-1])))
     tubes = [geo.tube(geo.fillet(loop, 0.06, 6), r, 18)]
@@ -519,7 +519,6 @@ def front_bumper(ctx):
     plates = []
     for s in (1, -1):
         plates.append(geo.box((0.012, 0.050, 0.060), center=(0.978, s * 0.219, 0.556)))
-        plates.append(geo.box((0.040, 0.040, 0.012), center=(0.900, s * 0.522, 0.995)))
     o = geo.obj('front_bumper_mounts', geo.join(*plates), M['powder_black'], k, sharp=40, uv=0.05)
     geo.bevel(o, 0.002, 1, 40)
     return k
@@ -532,18 +531,18 @@ def rear_bumper(ctx):
     k = geo.component(ctx, 'rear_bumper', 'BODY', V((-1.10, 0, 0.84)), label='Rear bumper',
                       explode=(-0.70, 0.0, 0.04), delay=0.0)
     r = 0.0185
-    half = [V((-0.960, 0.500, 0.955)), V((-1.080, 0.505, 0.950)), V((-1.125, 0.500, 0.920)), V((-1.135, 0.508, 0.840)),
-            V((-1.135, 0.470, 0.785)), V((-1.135, 0.300, 0.772)), V((-1.135, 0.0, 0.772))]
+    half = [V((-0.960, 0.500, 0.925)), V((-1.080, 0.505, 0.920)), V((-1.125, 0.500, 0.895)), V((-1.135, 0.508, 0.820)),
+            V((-1.135, 0.470, 0.760)), V((-1.135, 0.300, 0.740)), V((-1.135, 0.0, 0.740))]
     loop = half + mirror_pts(list(reversed(half[:-1])))
     tubes = [geo.tube(geo.fillet(loop, 0.05, 6), r, 18)]
     for s in (1, -1):
-        upper = [V((-1.125, s * 0.500, 0.920)), V((-1.130, s * 0.420, 0.904)), V((-1.124, s * 0.305, 0.902)),
-                 V((-1.084, s * 0.285, 0.902))]
+        upper = [V((-1.125, s * 0.500, 0.895)), V((-1.130, s * 0.420, 0.885)), V((-1.124, s * 0.305, 0.884)),
+                 V((-1.084, s * 0.285, 0.884))]
         tubes.append(geo.tube(geo.fillet(upper, 0.03, 6), r * 0.9, 16))
         # mounting legs forward to the rear V-struts of the frame
-        tubes.append(geo.tube([V((-1.130, s * 0.178, 0.772)), V((-0.998, s * 0.177, 0.772))], r * 0.85, 14))
+        tubes.append(geo.tube([V((-1.130, s * 0.163, 0.740)), V((-0.998, s * 0.163, 0.740))], r * 0.85, 14))
     geo.obj('rear_bumper', geo.join(*tubes), M['paint_orange'], k, sharp=50, uv=0.08)
-    plates = [geo.box((0.010, 0.044, 0.050), center=(-1.004, s * 0.177, 0.772)) for s in (1, -1)]
+    plates = [geo.box((0.010, 0.044, 0.050), center=(-1.004, s * 0.163, 0.740)) for s in (1, -1)]
     o = geo.obj('rear_bumper_mounts', geo.join(*plates), M['powder_black'], k, sharp=40, uv=0.05)
     geo.bevel(o, 0.002, 1, 40)
     return k
@@ -562,17 +561,17 @@ def rear_mudguard(ctx, side):
 
     def surf(off):
         def f(a, b):
-            return V((-1.040 - off - 0.012 * ((a - 0.39) / 0.13) ** 2, s * a, b))
+            return V((-1.025 - off - 0.012 * ((a - 0.39) / 0.13) ** 2, s * a, b))
         return f
     o = geo.obj(f'rear_mudguard_{tag}', geo.slab(outline, surf(0.0), surf(-0.004)), M['plastic_black'], k, sharp=40, uv=0.08)
     geo.bevel(o, 0.0015, 1, 40, harden=False)
     # mounting tab to the rear frame cross tube (x -1.020, z 0.875)
-    tab = geo.box((0.024, 0.040, 0.022), center=(-1.041, s * 0.272, 0.866))
+    tab = geo.box((0.012, 0.040, 0.020), center=(-1.034, s * 0.272, 0.868))
     o = geo.obj(f'rear_mudguard_{tag}_tab', tab, M['powder_black'], k, sharp=40, uv=0.03)
     geo.bevel(o, 0.002, 1, 40)
     # round red reflector (BRP rear view, y ≈ ±0.33, z ≈ 0.69)
     ref = geo.lathe([(0.0, 0.0), (0.034, 0.0), (0.036, 0.004), (0.034, 0.010), (0.0, 0.011)], seg=36, axis='X')
-    geo.xform(ref, Matrix.Translation((-1.040 - 0.012 * ((0.33 - 0.39) / 0.13) ** 2 + 0.001, s * 0.330, 0.690))
+    geo.xform(ref, Matrix.Translation((-1.025 - 0.012 * ((0.33 - 0.39) / 0.13) ** 2 + 0.001, s * 0.330, 0.690))
               @ Matrix.Scale(-1, 4, (1, 0, 0)))
     geo.obj(f'rear_reflector_{tag}', ref, M['reflector_red'], k, sharp=40, uv=0.03)
     return k

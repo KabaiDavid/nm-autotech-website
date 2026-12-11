@@ -18,9 +18,9 @@ R_BRACE = 0.0095
 
 # steering geometry (REP)
 COLUMN_TOP = V((0.262, 0.0, 1.085))       # handlebar clamp (REF: bar at x 0.262, z 1.15)
-COLUMN_BOT = V((0.566, 0.0, 0.330))
+COLUMN_BOT = V((0.566, 0.015, 0.330))      # offset left of the front propshaft
 DPS_AT = 0.36                             # DPS unit position along the column
-PITMAN = V((0.566, 0.0, 0.300))
+PITMAN = V((0.566, 0.015, 0.300))
 TIE_IN = 0.045
 
 
@@ -35,19 +35,19 @@ def frame_paths():
     L.append(([V((0.88, 0.110, 0.470)), V((0.86, 0.112, 0.335)), V((-0.90, 0.112, 0.335)), V((-0.95, 0.112, 0.43))], R_MAIN, 0.05))
     # front sub-frame: posts and the upper-arm pivot rail
     L.append(([V((0.830, 0.118, 0.335)), V((0.830, 0.130, 0.640))], R_SUB, 0))
-    L.append(([V((0.525, 0.115, 0.335)), V((0.540, 0.135, 0.505)), V((0.505, 0.235, 0.790))], R_SUB, 0.04))
+    L.append(([V((0.525, 0.115, 0.335)), V((0.540, 0.135, 0.505)), V((0.528, 0.232, 0.790))], R_SUB, 0.04))
     L.append(([V((0.840, 0.130, 0.505)), V((0.560, 0.135, 0.505))], R_SUB, 0))
     # main upper (seat) rail: shock tower → under seat → rear rack
-    L.append(([V((0.505, 0.235, 0.800)), V((0.300, 0.205, 0.870)), V((-0.300, 0.175, 0.865)), V((-0.780, 0.235, 0.860)),
+    L.append(([V((0.528, 0.232, 0.800)), V((0.300, 0.205, 0.870)), V((-0.300, 0.175, 0.865)), V((-0.780, 0.235, 0.860)),
                V((-1.020, 0.235, 0.875))], R_MAIN, 0.12))
     # front upper rail: shock tower → front rack support
-    L.append(([V((0.505, 0.235, 0.800)), V((0.830, 0.150, 0.800)), V((0.960, 0.150, 0.760))], R_SUB, 0.06))
+    L.append(([V((0.528, 0.232, 0.800)), V((0.830, 0.150, 0.800)), V((0.960, 0.150, 0.760))], R_SUB, 0.06))
     L.append(([V((0.830, 0.130, 0.640)), V((0.830, 0.150, 0.800))], R_SUB, 0))
     # down tubes: upper rail → lower rail behind the front sub-frame and behind the engine
     L.append(([V((0.420, 0.220, 0.830)), V((0.470, 0.130, 0.560)), V((0.500, 0.114, 0.335))], R_SUB, 0.05))
     L.append(([V((-0.420, 0.190, 0.863)), V((-0.465, 0.135, 0.600)), V((-0.460, 0.114, 0.335))], R_MAIN, 0.06))
     # rear sub-frame
-    L.append(([V((-0.500, 0.114, 0.335)), V((-0.500, 0.135, 0.505)), V((-0.560, 0.200, 0.862))], R_SUB, 0.04))
+    L.append(([V((-0.500, 0.114, 0.335)), V((-0.500, 0.135, 0.505)), V((-0.600, 0.205, 0.862))], R_SUB, 0.04))
     L.append(([V((-0.800, 0.114, 0.335)), V((-0.800, 0.135, 0.505)), V((-0.780, 0.232, 0.860))], R_SUB, 0.04))
     L.append(([V((-0.480, 0.135, 0.505)), V((-0.800, 0.135, 0.505))], R_SUB, 0))
     # rear V-struts to the hitch (BRP rear photo)
@@ -59,7 +59,7 @@ def frame_paths():
     # centre cross tubes (full width, built once)
     C = []
     for (x, y, z, r) in ((0.830, 0.130, 0.640, R_SUB), (0.840, 0.130, 0.505, R_SUB), (0.86, 0.112, 0.335, R_SUB),
-                         (0.505, 0.235, 0.800, R_SUB), (-0.460, 0.114, 0.335, R_MAIN),
+                         (0.528, 0.230, 0.788, R_SUB), (-0.460, 0.114, 0.335, R_MAIN),
                          (-0.420, 0.190, 0.863, R_SUB), (-0.500, 0.114, 0.335, R_SUB), (-0.880, 0.114, 0.335, R_SUB),
                          (-0.780, 0.235, 0.860, R_SUB), (-1.020, 0.235, 0.875, R_SUB), (0.960, 0.150, 0.760, R_SUB)):
         C.append(([V((x, -y, z)), V((x, y, z))], r, 0))
@@ -111,10 +111,12 @@ def frame(ctx):
     # engine mounts (rubber-isolated plates)
     for (x, z) in ((0.06, 0.358), (-0.30, 0.358)):
         for s in (1, -1):
-            plate = geo.box((0.060, 0.040, 0.012))
-            geo.xform(plate, Matrix.Translation((x, s * 0.095, z)))
+            plate = geo.box((0.060, 0.034, 0.012))
+            # right-hand mounts sit a little wider to clear the output-shaft flanges
+            my = 0.094 if s > 0 else -0.100
+            geo.xform(plate, Matrix.Translation((x, my, z)))
             br.append(plate)
-            br.append(geo.box((0.012, 0.034, 0.030), center=(x, s * 0.095, z + 0.020)))
+            br.append(geo.box((0.012, 0.034, 0.030), center=(x, my, z + 0.020)))
     # 2 in hitch receiver
     rec = geo.box((0.16, 0.052, 0.052), center=(-1.010, 0, 0.410))
     br.append(rec)
@@ -132,29 +134,25 @@ def frame(ctx):
 def skid_plate(ctx):
     M = ctx['M']
     comp = geo.component(ctx, 'skid_plate', 'CHASSIS', V((0, 0, 0.30)),
-                         label='Full skid plate', explode=(0, 0, -0.30), delay=0.04, layer='approach')
-    # moulded HMWPE plate: flat centre, raised front and rear lips, ribbed
-    x0, x1, hw = -0.93, 0.90, 0.175
+                         label='Engine skid plate', explode=(0, 0, -0.30), delay=0.04, layer='approach')
+    # moulded HMWPE plate bolted under the lower rails, between the A-arm pivots
+    x0, x1, hw = -0.42, 0.42, 0.175
 
     def f(u, v):
         x = x0 + (x1 - x0) * u
         y = -hw + 2 * hw * v
-        z = 0.306
-        if u > 0.9:
-            z += (u - 0.9) / 0.1 * 0.12
-        if u < 0.06:
-            z += (0.06 - u) / 0.06 * 0.08
-        z += 0.012 * max(0.0, abs(y) / hw - 0.8) / 0.2
+        z = 0.313
+        z += 0.004 * max(0.0, abs(y) / hw - 0.8) / 0.2
         return V((x, y, z))
-    bm = geo.grid_surface(f, 40, 10)
+    bm = geo.grid_surface(f, 24, 10)
     o = geo.obj('skid_plate', bm, M['plastic_dark_grey'], comp, sharp=30, uv=0.2)
     geo.solidify(o, 0.006, offset=1.0)
     geo.bevel(o, 0.002, 1, 50, harden=False)
     # ribs
     ribs = []
     for i in range(7):
-        x = -0.75 + i * 0.24
-        r = geo.box((0.012, 0.30, 0.006), center=(x, 0, 0.300))
+        x = -0.36 + i * 0.12
+        r = geo.box((0.012, 0.30, 0.006), center=(x, 0, 0.310))
         ribs.append(r)
     geo.obj('skid_plate_ribs', geo.join(*ribs), M['plastic_dark_grey'], comp, sharp=40, uv=0.1)
     return comp
@@ -180,7 +178,7 @@ def steering(ctx):
     geo.bevel(o, 0.004, 2, 40)
     geo.weighted_normals(o)
     # pitman arm + tie rods
-    arm = geo.box((0.050, 0.110, 0.016), center=PITMAN)
+    arm = geo.box((0.050, 0.124, 0.016), center=PITMAN)
     hw = [arm]
     rods = []
     for s in (1, -1):
@@ -189,8 +187,8 @@ def steering(ctx):
         d = (outer - inner).normalized()
         rods.append(geo.tube([inner + d * 0.02, outer - d * 0.02], 0.0085, 12))
         hw += [rod_end(inner, (0, 0, 1)), rod_end(outer, (0, 0, 1)),
-               geo.orient(geo.hexagon(0.019, 0.018, axis='Z'), inner.lerp(outer, 0.18), d),
-               geo.orient(geo.hexagon(0.019, 0.018, axis='Z'), inner.lerp(outer, 0.82), d)]
+               geo.orient(geo.hexagon(0.016, 0.018, axis='Z'), inner.lerp(outer, 0.20), d),
+               geo.orient(geo.hexagon(0.016, 0.018, axis='Z'), inner.lerp(outer, 0.66), d)]
         boot = geo.lathe([(0.010, 0.0), (0.016, 0.010), (0.011, 0.020), (0.016, 0.030), (0.010, 0.040)], seg=16)
         rods.append(geo.orient(boot, outer - d * 0.06, d))
     geo.obj('tie_rods', geo.join(*rods[0::2]), M['steel_brushed'], comp, sharp=40, uv=0.05)
@@ -201,7 +199,7 @@ def steering(ctx):
 
 def winch(ctx):
     M = ctx['M']
-    c = V((0.985, 0.0, 0.440))
+    c = V((0.985, 0.0, 0.415))
     comp = geo.component(ctx, 'winch', 'CHASSIS', c, label='3,500 lb winch', explode=(0.30, 0, -0.04),
                          delay=0.06, layer='approach')
     drum = geo.cylinder(0.030, 0.150, seg=28, axis='Y', center=c)
@@ -220,6 +218,10 @@ def winch(ctx):
     geo.obj('winch_drum', drum, M['steel_dark'], comp, sharp=40, uv=0.05)
     geo.obj('winch_rope', rope, M['rubber_hose'], comp, sharp=40, uv=0.03)
     geo.obj('winch_fairlead', geo.join(*rollers, hook), M['steel_chrome'], comp, sharp=40, uv=0.05)
+    # mounting plate from the front frame horns under the winch
+    plate = geo.box((0.135, 0.250, 0.006), center=(0.926, 0.0, c.z - 0.048))
+    o = geo.obj('winch_mount', plate, M['powder_black'], comp, sharp=40, uv=0.05)
+    geo.bevel(o, 0.0015, 1, 40)
     return comp
 
 

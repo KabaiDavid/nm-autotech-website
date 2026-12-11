@@ -12,6 +12,7 @@ Options
   --export PATH   GLB output (default build/canam-outlander-1000r.raw.glb)
   --no-save / --no-export
   --check PATH    geometry QA (interference, floating parts, mesh hygiene) → JSON
+  --detail a:b    locate the contacts between mesh pairs (comma separated)
 """
 import argparse
 import importlib
@@ -48,6 +49,8 @@ def args():
     p.add_argument('--no-save', action='store_true')
     p.add_argument('--no-export', action='store_true')
     p.add_argument('--check', default='')
+    p.add_argument('--detail', default='', help="locate contacts of mesh pairs: 'a:b,c:d'")
+    p.add_argument('--stats', default='', help='print vertex/face counts of objects whose name contains any of these (comma separated)')
     return p.parse_args(argv)
 
 
@@ -95,6 +98,14 @@ def main():
     if a.check:
         import check
         check.run(a.check)
+    if a.detail:
+        import check
+        check.detail(a.detail)
+    if a.stats:
+        keys = [k for k in a.stats.split(',') if k]
+        for ob in sorted(bpy.data.objects, key=lambda o: o.name):
+            if ob.type == 'MESH' and any(k in ob.name for k in keys):
+                print(f'[stats] {ob.name:32s} verts {len(ob.data.vertices):7d} faces {len(ob.data.polygons):7d} mods {[m.type for m in ob.modifiers]}')
     if a.render:
         import render
         os.makedirs(a.render, exist_ok=True)

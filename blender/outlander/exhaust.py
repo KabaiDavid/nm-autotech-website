@@ -20,8 +20,8 @@ MUFFLER = dict(x=-0.915, z=0.625, y0=0.180, y1=-0.180, rx=0.064, rz=0.112)
 def port_end(name):
     c = CYL[name]
     m = cyl_matrix(name)
-    start = m @ V((c['outer'] * 0.050, c['y'], DECK + 0.026))
-    d = (m.to_3x3() @ V((c['outer'] * 1.0, 0, -0.25))).normalized()
+    start = m @ V((c['outer'] * 0.050, c['y'], DECK + c['exh_up']))
+    d = (m.to_3x3() @ V((c['outer'] * 1.0, 0, c['exh_dz']))).normalized()
     return start + d * 0.050, d
 
 
@@ -31,7 +31,11 @@ def headers():
     coll = V((-0.600, -0.205, 0.585))
     front = [pf, pf + df * 0.05, V((0.250, -0.030, 0.520)), V((0.250, -0.120, 0.470)), V((0.150, -0.200, 0.462)),
              V((-0.150, -0.208, 0.465)), V((-0.420, -0.208, 0.500)), coll + V((0.06, 0.0, -0.012))]
-    rear = [pr, pr + dr * 0.05, V((-0.400, -0.080, 0.585)), V((-0.470, -0.170, 0.590)), coll + V((0.06, 0.012, 0.012))]
+    # rear: back under the airbox, then square through the frame window between
+    # the rear down tube and the sub-frame post, and down into the collector
+    rear = [pr, pr + dr * 0.03, V((-0.345, -0.030, 0.622)), V((-0.410, -0.065, 0.650)), V((-0.470, -0.095, 0.662)),
+            V((-0.498, -0.125, 0.662)), V((-0.501, -0.165, 0.661)), V((-0.503, -0.200, 0.652)), V((-0.515, -0.215, 0.628)),
+            coll + V((0.06, 0.012, 0.012))]
     m = MUFFLER
     link = [coll, V((-0.680, -0.172, 0.595)), V((-0.760, -0.102, 0.612)), V((m['x'] + m['rx'] - 0.006, -0.070, 0.628))]
     pipes = [geo.tube(geo.catmull(front, 10), R_PIPE, 20), geo.tube(geo.catmull(rear, 10), R_PIPE, 20)]
@@ -74,8 +78,9 @@ def muffler():
     # hanger brackets up to the rear sub-frame posts
     hang = []
     for s in (1, -1):
-        # from the shell top to the rear sub-frame post (welded tab, post centre-line at z 0.69)
-        hang.append(geo.tube([V((-0.885, s * 0.110, 0.718)), V((-0.840, s * 0.150, 0.712)), V((-0.792, s * 0.180, 0.690))], 0.006, 10))
+        # from the shell's upper front to a welded tab low on the rear sub-frame post
+        # (the battery tray sits on the same posts higher up)
+        hang.append(geo.tube([V((-0.872, s * 0.150, 0.700)), V((-0.835, s * 0.160, 0.664)), V((-0.7935, s * 0.166, 0.620))], 0.006, 10))
     return shell, geo.join(*ends), cap, tip, geo.join(*straps), geo.join(*hang)
 
 

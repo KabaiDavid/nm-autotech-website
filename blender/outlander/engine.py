@@ -21,15 +21,18 @@ ROD = spec.CONROD
 BORE_R = spec.BORE / 2
 DECK = 0.204                 # crank centre → cylinder deck
 HEAD_TOP = 0.262             # head casting top (cam saddles above)
-CAM_Z = 0.284
+CAM_Z = 0.288
+INTAKE_UP = 0.022             # intake port centre above the deck
+INTAKE_DZ = 0.25              # intake port axis: outward 1, up 0.25 (cylinder frame)
 COVER_TOP = 0.330
 HALF_V = math.radians(spec.V_ANGLE / 2)
 PHI = math.radians(spec.CRANK_ANGLE)
 CASE_W = 0.105               # crankcase half-width
+CASE_DECK = 0.1010           # crank centre → cylinder base face (just above the crankcase deck)
 
 CYL = {
-    'front': dict(angle=+HALF_V, y=-spec.CYL_OFFSET, outer=+1, chain=-0.070),
-    'rear': dict(angle=-HALF_V, y=+spec.CYL_OFFSET, outer=-1, chain=+0.070),
+    'front': dict(angle=+HALF_V, y=-spec.CYL_OFFSET, outer=+1, chain=-0.070, exh_dz=-0.25, exh_up=0.030),
+    'rear': dict(angle=-HALF_V, y=+spec.CYL_OFFSET, outer=-1, chain=+0.070, exh_dz=+0.45, exh_up=0.024),
 }
 
 
@@ -52,7 +55,7 @@ def pin_distance(name):
 CASE_OUTLINE = [
     (0.110, 0.038), (0.128, 0.010), (0.130, -0.040), (0.105, -0.090), (0.040, -0.115),
     (-0.230, -0.115), (-0.315, -0.095), (-0.352, -0.050), (-0.352, 0.015), (-0.315, 0.060),
-    (-0.240, 0.075), (-0.170, 0.058), (-0.110, 0.038), (-0.018, 0.116), (0.000, 0.098), (0.018, 0.116),
+    (-0.240, 0.075), (-0.170, 0.058), (-0.128, 0.024), (-0.018, 0.116), (0.000, 0.098), (0.018, 0.116),
 ]
 
 
@@ -72,18 +75,43 @@ def _case_profile_bm(side):
     return bm
 
 
+def chain_slot(name, z0, z1, half_x=0.066, width=0.0172):
+    """Cutter for the cam-chain tunnel of one cylinder (cylinder frame z0..z1)."""
+    c = CYL[name]
+    b = geo.box((2 * half_x, width, z1 - z0), center=(0, c['chain'], (z0 + z1) / 2))
+    return geo.xform(b, cyl_matrix(name))
+
+
+def case_openings(side):
+    """Cutters for the holes in a crankcase half: main journal, gearbox input
+    shaft (CVT side only) and the two cylinder mouths."""
+    cut = [geo.cylinder(0.0225, 0.060, seg=40, axis='Y', center=(C0.x, side * CASE_W, C0.z))]
+    if side > 0:
+        g = spec.GEARBOX_IN
+        cut.append(geo.cylinder(0.0168, 0.060, seg=28, axis='Y', center=(g[0], CASE_W, g[2])))
+    for name in ('front', 'rear'):
+        c = CYL[name]
+        m = geo.cylinder(BORE_R + 0.0015, 0.110, seg=48, axis='Z', center=(0, c['y'], 0.105))
+        cut.append(geo.xform(m, cyl_matrix(name)))
+        cut.append(chain_slot(name, 0.060, 0.125, half_x=0.050))
+    return geo.join(*cut)
+
+
 def case_details(side):
     """Bolt bosses round the parting flange, ribs and main-bearing boss."""
     parts = []
     poly = geo.round_poly(CASE_OUTLINE, 0.018, 4)
     ring = geo.resample_loop(poly, 22)
     for (x, z) in ring:
+        if z > 0.015 and -0.185 < x < 0.135:
+            continue
         p = C0 + V((x, 0, z))
         q = p + (p - (C0 + V((-0.11, 0, -0.01)))).normalized() * 0.006
         boss = geo.cylinder(0.0075, 0.016, seg=12, axis='Y', center=(q.x, side * 0.012, q.z))
         parts.append(boss)
     # main-bearing boss on the outer face
-    parts.append(geo.lathe([(0.0, 0.0), (0.050, 0.0), (0.054, 0.006), (0.054, 0.014), (0.0, 0.014)], seg=40, axis='Y'))
+    bt = 0.014 if side < 0 else 0.0065
+    parts.append(geo.lathe([(0.0225, 0.0), (0.050, 0.0), (0.054, 0.004), (0.054, bt), (0.0225, bt), (0.0225, 0.0)], seg=40, axis='Y'))
     geo.xform(parts[-1], Matrix.Translation((C0.x, side * (CASE_W - 0.002), C0.z)) @ (Matrix.Scale(-1, 4, (0, 1, 0)) if side < 0 else Matrix()))
     return geo.join(*parts)
 
@@ -96,37 +124,44 @@ def _rrect(w, d, r, n=48):
 def cylinder_block(name):
     c = CYL[name]
     n = 64
-    outer = [(x, y + c['y']) for x, y in _rrect(0.124, 0.118, 0.022, n)]
+    # outline widened 12 mm on the cam-chain side so the chain tunnel is enclosed
+    ty = math.copysign(0.006, c['chain'] - c['y'])
+    outer = [(x, y + c['y'] + ty) for x, y in _rrect(0.124, 0.130, 0.022, n)]
     inner = [(BORE_R * math.cos(TAU * i / n + math.pi / 4), c['y'] + BORE_R * math.sin(TAU * i / n + math.pi / 4)) for i in range(n)]
     # rotate inner start to align with the rounded-rect start (both CCW from +x)
     ang0 = math.atan2(outer[0][1] - c['y'], outer[0][0])
     inner = [(BORE_R * math.cos(ang0 + TAU * i / n), c['y'] + BORE_R * math.sin(ang0 + TAU * i / n)) for i in range(n)]
-    body = geo.ring_prism(outer, inner, 0.098, DECK)
-    base = geo.ring_prism([(x * 1.12, (y - c['y']) * 1.12 + c['y']) for x, y in outer], inner, 0.094, 0.106)
-    deck = geo.ring_prism([(x * 1.06, (y - c['y']) * 1.06 + c['y']) for x, y in outer], inner, DECK - 0.008, DECK)
+    inner_x = [(c['y'] * 0 + x * (BORE_R + 0.0006) / BORE_R, c['y'] + (y - c['y']) * (BORE_R + 0.0006) / BORE_R) for x, y in inner]
+    body = geo.ring_prism(outer, inner, CASE_DECK + 0.002, DECK - 0.001)
+    base = geo.ring_prism([(x * 1.12, (y - c['y']) * 1.12 + c['y']) for x, y in outer], inner_x, CASE_DECK, CASE_DECK + 0.012)
+    # liner spigot into the crankcase mouth
+    lo = [((BORE_R + 0.0010) * math.cos(ang0 + TAU * i / n), c['y'] + (BORE_R + 0.0010) * math.sin(ang0 + TAU * i / n)) for i in range(n)]
+    li = [((BORE_R + 0.0002) * math.cos(ang0 + TAU * i / n), c['y'] + (BORE_R + 0.0002) * math.sin(ang0 + TAU * i / n)) for i in range(n)]
+    liner = geo.ring_prism(lo, li, CASE_DECK - 0.014, CASE_DECK + 0.003)
+    deck = geo.ring_prism([(x * 1.06, (y - c['y']) * 1.06 + c['y']) for x, y in outer], inner_x, DECK - 0.008, DECK)
     # coolant outlet boss on the outer face
     boss = geo.cylinder(0.014, 0.030, seg=16, axis='X', center=(c['outer'] * 0.070, c['y'] - 0.030, DECK - 0.040))
-    bm = geo.join(body, base, deck, boss)
+    bm = geo.join(body, base, deck, boss, liner)
     return geo.xform(bm, cyl_matrix(name))
 
 
 def head(name):
     c = CYL[name]
     o = c['outer']
-    body = geo.prism(_rrect(0.136, 0.150, 0.020), HEAD_TOP - DECK, Matrix.Translation((0, c['y'], DECK)))
-    gasket = geo.prism(_rrect(0.128, 0.122, 0.020), 0.0015, Matrix.Translation((0, c['y'], DECK - 0.0015)))
+    body = geo.prism(_rrect(0.136, 0.150, 0.020), HEAD_TOP - DECK - 0.0017, Matrix.Translation((0, c['y'], DECK + 0.0017)))
+    gasket = geo.prism(_rrect(0.128, 0.122, 0.020), 0.0020, Matrix.Translation((0, c['y'], DECK + 0.0002)))
     # exhaust port (outer side, angled down) and intake port (V side, angled up)
     ex = geo.lathe([(0.0, 0.0), (0.024, 0.0), (0.024, 0.040), (0.030, 0.040), (0.030, 0.050), (0.0, 0.050)], seg=24)
-    geo.orient(ex, V((o * 0.050, c['y'], DECK + 0.026)), V((o * 1.0, 0, -0.25)))
-    it = geo.lathe([(0.0, 0.0), (0.025, 0.0), (0.025, 0.030), (0.032, 0.030), (0.032, 0.038), (0.0, 0.038)], seg=24)
-    geo.orient(it, V((-o * 0.050, c['y'], DECK + 0.034)), V((-o * 1.0, 0, 0.55)))
+    geo.orient(ex, V((o * 0.050, c['y'], DECK + c['exh_up'])), V((o * 1.0, 0, c['exh_dz'])))
+    it = geo.lathe([(0.0, 0.0), (0.022, 0.0), (0.022, 0.030), (0.029, 0.030), (0.029, 0.038), (0.0, 0.038)], seg=24)
+    geo.orient(it, V((-o * 0.050, c['y'], DECK + INTAKE_UP)), V((-o * 1.0, 0, INTAKE_DZ)))
     # cam saddles (bearing towers) under each camshaft journal
     saddles = []
     for cx in (-0.024, 0.024):
-        for cy in (-0.055, 0.0, 0.055):
-            saddles.append(geo.box((0.026, 0.012, 0.010), center=(cx, c['y'] + cy, HEAD_TOP + 0.005)))
+        for cy in (-0.040, 0.0, 0.040):
+            saddles.append(geo.box((0.026, 0.012, 0.014), center=(cx, c['y'] + cy, HEAD_TOP + 0.007)))
     # spark-plug tower
-    tower = geo.cylinder(0.014, 0.030, seg=16, axis='Z', center=(0, c['y'], HEAD_TOP + 0.012))
+    tower = geo.cylinder(0.010, 0.018, seg=16, axis='Z', center=(0, c['y'], HEAD_TOP + 0.003))
     bm = geo.join(body, gasket, ex, it, *saddles, tower)
     return geo.xform(bm, cyl_matrix(name))
 
@@ -146,13 +181,13 @@ def camshafts(name):
     parts = []
     sprockets = []
     for k, cx in enumerate((-0.024, 0.024)):
-        shaft = geo.cylinder(0.011, 0.150, seg=20, axis='Y', center=(cx, c['y'], CAM_Z))
+        shaft = geo.cylinder(0.011, 0.132, seg=20, axis='Y', center=(cx, c['y'], CAM_Z))
         parts.append(shaft)
         for ly, ph in ((-0.020, 0.3), (0.020, 0.3)):
             lobe = geo.prism(cam_lobe(0.012), 0.013, center=True)
             geo.xform(lobe, Matrix.Translation((cx, c['y'] + ly, CAM_Z)) @ Matrix.Rotation(-math.pi / 2, 4, 'X') @ Matrix.Rotation(ph + k * 1.2, 4, 'Z'))
             parts.append(lobe)
-        sprockets.append(geo.gear(0.030, 0.034, 30, 0.008, bore=0.008, axis='Y', center=(cx, c['chain'], CAM_Z)))
+        sprockets.append(geo.gear(0.026, 0.030, 28, 0.008, bore=0.008, axis='Y', center=(cx, c['chain'], CAM_Z)))
     m = cyl_matrix(name)
     return geo.xform(geo.join(*parts), m), geo.xform(geo.join(*sprockets), m)
 
@@ -161,7 +196,7 @@ def valve_cover(name):
     c = CYL[name]
     poly = _rrect(0.132, 0.150, 0.024, 48)
     shell = geo.open_prism(poly, COVER_TOP - HEAD_TOP, open_end='start')
-    geo.xform(shell, Matrix.Translation((0, c['y'], HEAD_TOP)))
+    geo.xform(shell, Matrix.Translation((0, c['y'], HEAD_TOP + 0.0003)))
     m = cyl_matrix(name)
     return geo.xform(shell, m)
 
@@ -254,7 +289,7 @@ def crankshaft():
     # timing sprockets (one per cam chain) and magneto rotor
     for name in ('front', 'rear'):
         parts.append(geo.gear(0.019, 0.023, 18, 0.008, axis='Y', center=(C0.x, CYL[name]['chain'], C0.z)))
-    rotor = geo.lathe([(0.020, -0.150), (0.072, -0.150), (0.075, -0.145), (0.075, -0.118), (0.060, -0.112), (0.020, -0.112), (0.020, -0.150)], seg=48, axis='Y')
+    rotor = geo.lathe([(0.0205, -0.148), (0.070, -0.148), (0.075, -0.143), (0.075, -0.124), (0.060, -0.120), (0.0205, -0.120), (0.0205, -0.148)], seg=48, axis='Y')
     geo.xform(rotor, Matrix.Translation((C0.x, 0, C0.z)))
     return geo.join(*parts), rotor
 
@@ -270,8 +305,8 @@ def timing_chains():
         mid = (cams[0] + cams[1]) / 2
         d = (mid - crank).normalized()
         side = V((0, 1, 0)).cross(d).normalized()
-        pts = [crank + side * 0.024, cams[0] + side * 0.036 if (cams[0] - mid).dot(side) > 0 else cams[1] + side * 0.036,
-               mid + d * 0.036, (cams[1] if (cams[0] - mid).dot(side) > 0 else cams[0]) - side * 0.036, crank - side * 0.024,
+        pts = [crank + side * 0.024, cams[0] + side * 0.030 if (cams[0] - mid).dot(side) > 0 else cams[1] + side * 0.030,
+               mid + d * 0.026, (cams[1] if (cams[0] - mid).dot(side) > 0 else cams[0]) - side * 0.030, crank - side * 0.024,
                crank - d * 0.024]
         pts = [V((p.x, y, p.z)) for p in pts]
         loop = geo.catmull(pts, 8, closed=True)
@@ -281,7 +316,8 @@ def timing_chains():
 
 
 def stator_cover():
-    p = [(0.0, -0.162), (0.055, -0.162), (0.078, -0.156), (0.088, -0.142), (0.090, -0.120), (0.092, -0.108), (0.0, -0.108)]
+    p = [(0.0, -0.162), (0.055, -0.162), (0.078, -0.156), (0.088, -0.142), (0.090, -0.120), (0.092, -0.108),
+         (0.086, -0.108), (0.084, -0.125), (0.080, -0.145), (0.068, -0.154), (0.0, -0.156)]
     b = geo.lathe(p, seg=48, axis='Y')
     geo.xform(b, Matrix.Translation((C0.x, 0, C0.z)))
     bolts = []
@@ -298,8 +334,8 @@ def intake():
     for name in ('front', 'rear'):
         c = CYL[name]
         m = cyl_matrix(name)
-        port = m @ V((-c['outer'] * 0.050, c['y'], DECK + 0.034))
-        port_dir = (m.to_3x3() @ V((-c['outer'] * 1.0, 0, 0.55))).normalized()
+        port = m @ V((-c['outer'] * 0.050, c['y'], DECK + INTAKE_UP))
+        port_dir = (m.to_3x3() @ V((-c['outer'] * 1.0, 0, INTAKE_DZ))).normalized()
         start = port + port_dir * 0.036
         pts = [start, start + port_dir * 0.03, tb + V((0, 0, -0.035))]
         parts.append(geo.tube(geo.catmull(pts, 8), 0.022, 20))
@@ -311,7 +347,7 @@ def intake():
     return geo.join(*parts, plenum), body, tb
 
 
-AIRBOX = dict(x0=-0.675, x1=-0.405, hw=0.125, z0=0.700, z1=0.885)
+AIRBOX = dict(x0=-0.675, x1=-0.445, hw=0.125, z0=0.700, z1=0.885)
 
 
 def airbox():
@@ -330,7 +366,7 @@ def airbox():
     box = geo.loft(secs, closed=True, cap_start=True, cap_end=True)
     band = geo.box((a['x1'] - a['x0'] - 0.030, 2 * a['hw'] + 0.006, 0.010), center=((a['x0'] + a['x1']) / 2, 0, a['z1'] - 0.045))
     tb_in = C0 + V((-0.010, 0.0, 0.330)) + V((-0.030, 0, 0.010)) + V((-1.0, 0, 0.12)).normalized() * 0.072
-    boot = geo.catmull([tb_in, tb_in + V((-0.06, 0, -0.002)), V((-0.300, 0.0, 0.836)), V((a['x1'] + 0.012, 0.0, 0.812))], 8)
+    boot = geo.catmull([tb_in, tb_in + V((-0.06, 0, -0.002)), V((-0.300, 0.0, 0.840)), V((a['x1'] - 0.012, 0.0, 0.797))], 8)
     hose = geo.tube(boot, 0.036, 24)
     clamps = []
     for p, d in ((boot[2], (boot[3] - boot[1]).normalized()), (boot[-3], (boot[-1] - boot[-5]).normalized())):
@@ -348,9 +384,9 @@ def oil_filter():
 
 
 def starter():
-    # on top of the gearbox lobe, behind the rear cylinder
+    # low on the front of the crankcase, left of the output shaft (representative position)
     b = geo.lathe([(0.0, -0.058), (0.026, -0.058), (0.030, -0.050), (0.030, 0.045), (0.024, 0.055), (0.0, 0.055)], seg=24, axis='Y')
-    geo.xform(b, Matrix.Translation(C0 + V((-0.215, 0.0, 0.100))))
+    geo.xform(b, Matrix.Translation(C0 + V((0.100, 0.040, -0.080))))
     return b
 
 
@@ -376,6 +412,7 @@ def build(ctx):
         k = comp(cid, C0 + V((0, side * CASE_W / 2, 0)), lab, (0, side * 0.30, 0), 0.32)
         o = geo.obj(cid, _case_profile_bm(side), M['alu_cast'], k, sharp=40, uv=0.08)
         geo.solidify(o, 0.006, offset=-1.0)
+        geo.cut(o, case_openings(side))
         geo.bevel(o, 0.004, 2, 40, harden=False)
         geo.weighted_normals(o)
         d = geo.obj(cid + '_bosses', case_details(side), M['alu_cast'], k, sharp=40, uv=0.05)
@@ -406,11 +443,13 @@ def build(ctx):
 
         k = comp(f'cylinder_{name}', m @ V((0, y, 0.15)), f'{lab} cylinder · Ø91.5 mm bore (representative)', axis * 0.22, 0.30)
         o = geo.obj(f'cylinder_{name}', cylinder_block(name), M['alu_cast'], k, sharp=40, uv=0.06)
+        geo.cut(o, chain_slot(name, CASE_DECK - 0.02, DECK + 0.02))
         geo.bevel(o, 0.002, 1, 40)
         geo.weighted_normals(o)
 
         k = comp(f'head_{name}', m @ V((0, y, 0.235)), f'{lab} cylinder head · DOHC', axis * 0.36, 0.26)
         o = geo.obj(f'head_{name}', head(name), M['alu_cast'], k, sharp=40, uv=0.06)
+        geo.cut(o, chain_slot(name, DECK - 0.0137, HEAD_TOP + 0.0313, half_x=0.0643))
         geo.bevel(o, 0.002, 1, 40)
         geo.weighted_normals(o)
 
@@ -460,7 +499,7 @@ def build(ctx):
     k = comp('oil_filter', C0 + V((0.15, -0.062, -0.07)), 'Oil filter', (0.18, -0.10, 0), 0.3)
     geo.obj('oil_filter', oil_filter(), M['plastic_black_gloss'], k, sharp=40, uv=0.05)
 
-    k = comp('starter', C0 + V((-0.215, 0.0, 0.100)), 'Starter motor', (-0.16, 0, 0.18), 0.3)
+    k = comp('starter', C0 + V((0.100, 0.040, -0.080)), 'Starter motor', (0.18, 0.12, -0.14), 0.3)
     geo.obj('starter', starter(), M['steel_dark'], k, sharp=40, uv=0.05)
 
     k = comp('water_pump', C0 + V((0.06, 0.0, 0.10)), 'Water pump & thermostat', (0.10, 0, 0.30), 0.3)

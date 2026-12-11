@@ -12,7 +12,7 @@ from .geo import V, TAU
 
 C0 = V(spec.CRANK)
 G0 = V(spec.GEARBOX_IN)
-G1 = V((-0.215, 0.0, 0.430))       # countershaft (REP)
+G1 = V((-0.220, 0.0, 0.470))       # countershaft (REP), inside the gearbox lobe
 Y_IN, Y_PART, Y_OUT = 0.112, 0.176, 0.246
 BELT_Y = 0.150
 R_DRIVE, R_DRIVEN = 0.058, 0.100   # belt pitch radii at idle (low ratio)
@@ -123,18 +123,18 @@ def gearbox():
     """Input shaft (to the secondary clutch), countershaft and gears."""
     parts = []
     parts.append(geo.cylinder(0.016, 0.300, seg=24, axis='Y', center=(G0.x, 0.06, G0.z)))
-    parts.append(geo.cylinder(0.016, 0.190, seg=24, axis='Y', center=(G1.x, -0.005, G1.z)))
+    parts.append(geo.cylinder(0.016, 0.186, seg=24, axis='Y', center=(G1.x, -0.003, G1.z)))
     D = (G1 - G0).length
-    pairs = [(0.040, -0.072), (0.052, -0.040), (0.033, -0.010), (0.047, 0.022), (0.060, 0.056)]
+    pairs = [(0.030, -0.072), (0.040, -0.040), (0.026, -0.010), (0.036, 0.022), (0.046, 0.056)]
     for r_in, y in pairs:
         r_ct = D - r_in - 0.002
         parts.append(geo.gear(r_in - 0.004, r_in, max(12, int(r_in * 520)), 0.013, bore=0.016, axis='Y', center=(G0.x, y, G0.z)))
         parts.append(geo.gear(r_ct - 0.004, r_ct, max(12, int(r_ct * 520)), 0.013, bore=0.016, axis='Y', center=(G1.x, y, G1.z)))
-    # shift drum and forks (simplified)
-    parts.append(geo.cylinder(0.020, 0.150, seg=20, axis='Y', center=((G0.x + G1.x) / 2 - 0.02, 0.0, G1.z + 0.065)))
-    # bevel drive to the output shaft
-    parts.append(geo.lathe([(0.0, -0.008), (0.040, -0.008), (0.028, 0.008), (0.0, 0.008)], seg=32, axis='Y'))
-    geo.xform(parts[-1], Matrix.Translation((G1.x, spec.PROP_Y + 0.035, G1.z - 0.02)))
+    # shift drum (simplified), below and ahead of the countershaft
+    parts.append(geo.cylinder(0.020, 0.150, seg=20, axis='Y', center=(C0.x - 0.100, 0.0, C0.z - 0.080)))
+    # drive bevel on the countershaft end (it turns the output shaft below the sump)
+    parts.append(geo.lathe([(0.016, -0.008), (0.040, -0.008), (0.028, 0.008), (0.016, 0.008), (0.016, -0.008)], seg=32, axis='Y'))
+    geo.xform(parts[-1], Matrix.Translation((G1.x, -0.088, G1.z)))
     return geo.join(*parts)
 
 
@@ -143,16 +143,17 @@ def output_shaft():
     housing = geo.lathe([(0.0, -0.170), (0.020, -0.170), (0.026, -0.155), (0.026, 0.155), (0.020, 0.170), (0.0, 0.170)], seg=28, axis='X')
     geo.xform(housing, Matrix.Translation((-0.090, y, z)))
     shaft = geo.cylinder(0.014, 0.400, seg=20, axis='X', center=(-0.090, y, z))
-    flanges = [geo.cylinder(0.030, 0.010, seg=24, axis='X', center=(x, y, z)) for x in (0.090, -0.270)]
+    flanges = [geo.cylinder(0.024, 0.010, seg=24, axis='X', center=(x, y, z)) for x in (0.090, -0.270)]
     return housing, geo.join(shaft, *flanges)
 
 
 def ducts():
     """CVT air inlet (from the console) and outlet (under the seat)."""
-    inlet = geo.catmull([V((C0.x + 0.06, 0.215, C0.z + 0.095)), V((C0.x + 0.09, 0.215, C0.z + 0.20)),
-                         V((0.120, 0.190, 0.820)), V((0.150, 0.170, 0.880))], 8)
-    outlet = geo.catmull([V((G0.x - 0.07, 0.215, G0.z + 0.11)), V((G0.x - 0.10, 0.215, G0.z + 0.20)),
-                          V((-0.470, 0.190, 0.790)), V((-0.520, 0.175, 0.830))], 8)
+    # inlet snorkel climbs inboard of the upper frame rail to the console; outlet vents under the seat
+    inlet = geo.catmull([V((C0.x + 0.06, 0.205, C0.z + 0.095)), V((C0.x + 0.09, 0.205, C0.z + 0.195)),
+                         V((0.100, 0.160, 0.800)), V((0.150, 0.120, 0.880))], 8)
+    outlet = geo.catmull([V((G0.x - 0.07, 0.205, G0.z + 0.11)), V((G0.x - 0.09, 0.205, G0.z + 0.16)),
+                          V((-0.420, 0.205, 0.700))], 8)
     prof = geo.rounded_rect_profile(0.070, 0.050, 0.020, 3)
     return geo.join(geo.sweep(inlet, prof, up=(0, 1, 0)), geo.sweep(outlet, prof, up=(0, 1, 0)))
 
@@ -179,6 +180,8 @@ def build(ctx):
     k = comp('cvt_housing', V((mid.x, (Y_IN + Y_PART) / 2, mid.z)), 'CVT housing', (0, 0.36, 0.02), 0.12)
     o = geo.obj('cvt_housing', _shell_y(poly, Y_IN, Y_PART, Y_IN), M['alu_cast'], k, sharp=40, uv=0.08)
     geo.solidify(o, 0.004, offset=-1.0)
+    geo.cut(o, geo.join(geo.cylinder(0.0225, 0.040, seg=40, axis='Y', center=(C0.x, Y_IN, C0.z)),
+                        geo.cylinder(0.0168, 0.040, seg=28, axis='Y', center=(G0.x, Y_IN, G0.z))))
     geo.bevel(o, 0.004, 2, 40, harden=False)
     geo.weighted_normals(o)
 

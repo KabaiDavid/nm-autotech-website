@@ -18,17 +18,17 @@ from .geo import V, TAU
 # ── hard points (left side; REP unless noted) ─────────────────────────
 FRONT = dict(
     wheel=V((spec.AXLE_F, spec.TRACK_F / 2, spec.WHEEL_Z)),     # REF
-    ubj=V((0.665, 0.438, 0.462)), lbj=V((0.680, 0.446, 0.226)),
+    ubj=V((0.665, 0.438, 0.462)), lbj=V((0.680, 0.446, 0.214)),
     up_f=V((0.800, 0.175, 0.505)), up_r=V((0.615, 0.175, 0.505)),
     lo_f=V((0.805, 0.150, 0.335)), lo_r=V((0.470, 0.150, 0.335)),
-    shock_lo=V((0.575, 0.360, 0.290)), shock_up=V((0.480, 0.250, 0.795)),   # behind the axle (REF photo)
-    steer=V((0.600, 0.405, 0.222)),            # tie-rod end on the knuckle arm (low, behind)
+    shock_lo=V((0.575, 0.360, 0.290)), shock_up=V((0.480, 0.252, 0.765)),   # behind the axle (REF photo)
+    steer=V((0.600, 0.405, 0.214)),            # tie-rod end on the knuckle arm (low, behind)
     caliper_angle=math.radians(35),            # front-upper quadrant (REF photo)
     arch_up=0.035, arch_lo=0.045,
 )
 REAR = dict(
     wheel=V((spec.AXLE_R, spec.TRACK_R / 2, spec.WHEEL_Z)),     # REF
-    ubj=V((-0.655, 0.414, 0.462)), lbj=V((-0.680, 0.420, 0.226)),
+    ubj=V((-0.655, 0.414, 0.462)), lbj=V((-0.680, 0.414, 0.218)),
     up_f=V((-0.560, 0.175, 0.505)), up_r=V((-0.720, 0.175, 0.505)),
     lo_f=V((-0.520, 0.150, 0.335)), lo_r=V((-0.860, 0.150, 0.335)),
     shock_lo=V((-0.765, 0.360, 0.290)), shock_up=V((-0.800, 0.250, 0.800)),
@@ -144,11 +144,11 @@ def coilover(lo, up, front=True):
     shaft = geo.join(cyl(0.022, L - 0.290, 0.0085, 16),
                      geo.orient(geo.lathe([(0.008, -0.019), (0.019, -0.019), (0.019, 0.019), (0.008, 0.019), (0.008, -0.019)], seg=20), lo, side),
                      cyl(0.012, 0.030, 0.012, 16))
-    seats = geo.join(cyl(0.040, 0.050, 0.041, 32),       # lower spring seat
+    seats = geo.join(cyl(0.052, 0.062, 0.041, 32),       # lower spring seat
                      cyl(L - 0.098, L - 0.088, 0.043, 32),  # upper seat / crossover ring
                      cyl(L - 0.300 - 0.020, L - 0.300, 0.016, 20))  # bump stop
     spring = geo.helix(0.0360, 0, 8.0, 0.0110, seg=10, steps_per_turn=40,
-                       axis_from=at(0.050), axis_to=at(L - 0.098), closed_ends=True)
+                       axis_from=at(0.062), axis_to=at(L - 0.098), closed_ends=True)
     return body, knob, shaft, seats, spring
 
 
@@ -222,10 +222,10 @@ def brake_disc(c, y, hat, petals=14):
 def caliper(c, y_disc, angle):
     """Twin-piston floating caliper straddling the disc at `angle`."""
     parts = []
-    r = 0.098
-    # body (outboard half) and piston housing (inboard)
-    for (dy, w, depth) in ((0.012, 0.080, 0.016), (-0.020, 0.090, 0.030)):
-        parts.append((geo.box((w, depth, 0.040)), dy))
+    r = 0.101
+    # body (outboard half, clear of the hub flange) and piston housing (inboard)
+    for (dy, w, depth, h) in ((0.010, 0.080, 0.012, 0.036), (-0.020, 0.090, 0.030, 0.040)):
+        parts.append((geo.box((w, depth, h)), dy))
     out = []
     rot = Matrix.Rotation(-angle + math.pi / 2, 4, 'Y')   # local +Z → radial direction at `angle`
     for b, dy in parts:
@@ -310,8 +310,21 @@ def corner(ctx, hp, key, front):
     geo.bevel(o, 0.003, 2, 40)
     geo.weighted_normals(o)
     geo.obj(f'brake_pads_{key}', place(pads), M['steel_dark'], comp, sharp=40, uv=0.05)
-    hose_end = V((hp['shock_up'].x + (0.06 if front else -0.06), 0.24, 0.70))
-    path = [banjo, banjo + V((0, 0, 0.05)), V((banjo.x, banjo.y - 0.10, banjo.z + 0.16)), hose_end]
+    # The hose leaves the banjo heading inboard below the rim barrel's inner
+    # radius, opens out in the rim's inboard lip (front) or wraps forward round
+    # the rear spring inside it (rear), then climbs inboard of the tyre to a
+    # clip on the upper frame rail. Offsets are wheel-relative (dx, y, dz).
+    wy = hp['wheel'].y
+
+    def w(dx, y, dz):
+        return V((c.x + dx, y, c.z + dz))
+    if front:
+        path = [banjo, V((banjo.x, wy - 0.082, banjo.z)), w(0.089, wy - 0.096, 0.117), w(0.074, wy - 0.119, 0.147),
+                V((0.700, 0.320, 0.560)), V((0.620, 0.250, 0.700)), V((0.560, 0.224, 0.786))]
+    else:
+        path = [banjo, V((banjo.x, wy - 0.086, banjo.z)), w(-0.114, wy - 0.094, 0.097), w(-0.070, wy - 0.098, 0.142),
+                w(-0.015, wy - 0.100, 0.157), w(0.051, wy - 0.128, 0.187), V((-0.600, 0.300, 0.600)),
+                V((-0.640, 0.250, 0.720)), V((-0.620, 0.215, 0.842))]
     geo.obj(f'brake_hose_{key}', place(geo.tube(geo.catmull(path, 8), 0.0045, 10)), M['rubber_hose'], comp, sharp=60, uv=0.05)
 
     # shock
@@ -346,7 +359,7 @@ def sway_bar(ctx):
     # link pick-up on the lower arm's front leg
     t = 0.55
     pick = lo_f.lerp(lbj, t) + V((0, 0, FRONT['arch_lo'] * 0.9))
-    pts = [V((pick.x - 0.005, -pick.y, pick.z + 0.13)), V((0.835, -0.26, pick.z + 0.13)), V((0.835, 0.26, pick.z + 0.13)),
+    pts = [V((pick.x - 0.005, -pick.y, pick.z + 0.13)), V((0.866, -0.26, pick.z + 0.13)), V((0.866, 0.26, pick.z + 0.13)),
            V((pick.x - 0.005, pick.y, pick.z + 0.13))]
     bar = geo.tube(geo.fillet(pts, 0.05, 6), 0.0095, 14)
     hw = []
@@ -354,7 +367,7 @@ def sway_bar(ctx):
         p = V((pick.x - 0.005, s * pick.y, pick.z))
         link = geo.tube([p, p + V((0, 0, 0.13))], 0.006, 10)
         hw += [link, rod_end(p, (0, 1, 0), 0.011), rod_end(p + V((0, 0, 0.13)), (0, 1, 0), 0.011)]
-        hw.append(bushing(V((0.835, s * 0.16, pick.z + 0.13)), (0, 1, 0), 0.016, 0.030, 0.0095))
+        hw.append(bushing(V((0.866, s * 0.125, pick.z + 0.13)), (0, 1, 0), 0.016, 0.030, 0.0095))
     geo.obj('sway_bar', bar, M['powder_black'], comp, sharp=50, uv=0.08)
     geo.obj('sway_bar_links', geo.join(*hw), M['steel_dark'], comp, sharp=40, uv=0.05)
 

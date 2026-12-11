@@ -108,6 +108,59 @@ def copy(bm):
     return b
 
 
+# ── baking and boolean cuts ───────────────────────────────────────────
+def bake(o, sharp=None):
+    """Evaluate o's modifier stack into its mesh data and clear the stack."""
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    old = o.data
+    o.modifiers.clear()
+    o.data = me
+    me.name = old.name
+    bpy.data.meshes.remove(old)
+    if sharp is not None:
+        me.set_sharp_from_angle(angle=math.radians(sharp))
+    return o
+
+
+def cut(o, cutter, sharp=40.0):
+    """Subtract the closed bmesh `cutter` (world space) from o now.
+
+    The modifiers already on o (e.g. solidify) are baked first; add finishing
+    modifiers such as bevels after the cut so they also round the new edges."""
+    me = bpy.data.meshes.new('_cutter')
+    cutter.to_mesh(me)
+    cutter.free()
+    c = bpy.data.objects.new('_cutter', me)
+    bpy.context.scene.collection.objects.link(c)
+    m = o.modifiers.new('Cut', 'BOOLEAN')
+    m.operation = 'DIFFERENCE'
+    m.solver = 'EXACT'
+    m.use_self = True            # operands may be unions of overlapping closed parts
+    m.use_hole_tolerant = True
+    m.object = c
+    bake(o)
+    bpy.data.objects.remove(c)
+    bpy.data.meshes.remove(me)
+    clean(o, sharp)
+    return o
+
+
+def clean(o, sharp=40.0, dist=1e-5):
+    """Tidy boolean output: merge coincident verts, dissolve degenerate geometry."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=dist)
+    bmesh.ops.dissolve_degenerate(bm, dist=dist, edges=bm.edges[:])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(o.data)
+    bm.free()
+    if sharp is not None:
+        o.data.set_sharp_from_angle(angle=math.radians(sharp))
+    return o
+
+
 # ── modifiers ─────────────────────────────────────────────────────────
 def bevel(o, width=0.002, segments=2, angle=30.0, profile=0.5, harden=True):
     m = o.modifiers.new('Bevel', 'BEVEL')
