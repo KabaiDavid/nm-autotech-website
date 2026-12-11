@@ -26,6 +26,55 @@ interface ComponentExtras {
 
 const LAYERS: Record<ComponentExtras['layer'], Layer> = { outer: 'body', approach: 'chassis', engine: 'engine' };
 
+const isGzip = (b: ArrayBuffer) => b.byteLength > 2 && new Uint8Array(b, 0, 2).every((v, i) => v === [0x1f, 0x8b][i]);
+const isGlb = (b: ArrayBuffer) => b.byteLength > 12 && new DataView(b).getUint32(0, true) === 0x46546c67; // 'glTF'
+
+/** Downloads a file, reporting progress when the size is known. */
+async function download(url: string, onProgress?: (f: number) => void): Promise<ArrayBuffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  if (!res.body || !total || !onProgress) return res.arrayBuffer();
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    onProgress(Math.min(1, loaded / total));
+  }
+  const out = new Uint8Array(loaded);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out.buffer;
+}
+
+/**
+ * The host does not compress GLB responses, so the build writes a gzip copy
+ * (`<model>.glb.gz`, about 40 % smaller, scripts/compress-models.mjs) that is
+ * inflated here. The plain GLB is the fallback: in development, in browsers
+ * without DecompressionStream, or if the copy is missing or not a GLB.
+ */
+async function fetchModel(onProgress?: (f: number) => void): Promise<ArrayBuffer> {
+  if (!import.meta.env.DEV && typeof DecompressionStream === 'function') {
+    try {
+      let bytes = await download(`${modelAsset}.gz`, onProgress);
+      // a server may already have inflated it (Content-Encoding: gzip)
+      if (isGzip(bytes)) bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      if (isGlb(bytes)) return bytes;
+      console.warn(`${modelAsset}.gz is not a gzipped GLB; loading the plain GLB.`);
+    } catch (err) {
+      console.warn(`${modelAsset}.gz could not be loaded; loading the plain GLB.`, err);
+    }
+  }
+  return download(modelAsset, onProgress);
+}
+
 /**
  * Loads the Blender model (metres; +X forward, +Y up, +Z vehicle right;
  * origin on the ground midway between the axles) and turns every component
@@ -35,9 +84,7 @@ const LAYERS: Record<ComponentExtras['layer'], Layer> = { outer: 'body', approac
 export async function loadVehicleModel(opts: { mobile: boolean; onProgress?: (f: number) => void }): Promise<VehicleRig> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelAsset, (e) => {
-    if (e.total) opts.onProgress?.(e.loaded / e.total);
-  });
+  const gltf = await loader.parseAsync(await fetchModel(opts.onProgress), modelAsset.slice(0, modelAsset.lastIndexOf('/') + 1));
 
   const root = new THREE.Group();
   root.name = 'vehicle-model';

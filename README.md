@@ -109,7 +109,7 @@ The geometry QA lists every place where two meshes touch. It flags any contact t
 The validator reports one info: it cannot decode `EXT_meshopt_compression`, which three.js loads through `MeshoptDecoder`. Textures are WebP rather than KTX2 because Blender's KTX2 export writes no mip levels, which makes tiling detail maps shimmer.
 
 **On the page** (`src/scene/`):
-- `model.ts` loads the GLB and turns every component node into an explodable part.
+- `model.ts` loads the GLB and turns every component node into an explodable part. Cloudflare does not compress `model/gltf-binary` responses, so `npm run build` also writes a gzip copy, `dist/models/canam-outlander-1000r.glb.gz` (6.25 → 3.84 MiB, `scripts/compress-models.mjs`). The browser downloads the copy and inflates it with `DecompressionStream`, and falls back to the plain GLB in development, in browsers without that API, or if the copy is missing.
 - `Stage.ts` runs the scroll sequence: approach the front, lift the bodywork, the exploded overview, five inspection slots, then reassembly.
 - Camera keys with a `frame` are composed per viewport. `frame.ts` fits the named components into the screen area that the chapter's copy leaves free, so the framing holds from phones to wide screens.
 - Labels point away from the vehicle, stay clear of the copy and the progress rail, and step aside rather than overlap.
@@ -130,9 +130,10 @@ src/content/vehicle.ts  inspection cards and label sets for the 3D vehicle
 src/ui/                 content rendering, contact form, flat-lay hotspots, reveals
 src/content/            editable content + generated media manifest
 src/styles/main.css     design system and layout
-blender/                the vehicle model: build script, modules, textures, .blend, hierarchy JSON
+blender/                the vehicle model: build script, modules, textures, .blend, hierarchy JSON, renders
 scripts/optimize-images.mjs   photo pipeline (sharp)
 scripts/model.mjs       GLB validation + optimisation (Blender export → public/models)
+scripts/compress-models.mjs  gzip copy of the GLB for transport (runs in npm run build)
 assets-src/photos/      original photographs
 public/media/           generated responsive images (committed so builds don't need sharp)
 public/models/          the optimised vehicle GLB
