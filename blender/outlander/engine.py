@@ -441,7 +441,7 @@ def build(ctx):
         y = CYL[name]['y']
         lab = name.capitalize()
 
-        k = comp(f'cylinder_{name}', m @ V((0, y, 0.15)), f'{lab} cylinder · Ø91.5 mm bore (representative)', axis * 0.22, 0.30)
+        k = comp(f'cylinder_{name}', m @ V((0, y, 0.15)), f'{lab} cylinder (representative)', axis * 0.22, 0.30)
         o = geo.obj(f'cylinder_{name}', cylinder_block(name), M['alu_cast'], k, sharp=40, uv=0.06)
         geo.cut(o, chain_slot(name, CASE_DECK - 0.02, DECK + 0.02))
         geo.bevel(o, 0.002, 1, 40)

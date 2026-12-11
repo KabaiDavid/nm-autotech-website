@@ -1136,7 +1136,7 @@
   },
   {
    "component": "cylinder_front",
-   "label": "Front cylinder · Ø91.5 mm bore (representative)",
+   "label": "Front cylinder (representative)",
    "group": "ENGINE",
    "layer": "engine",
    "delay": 0.3,
@@ -1304,7 +1304,7 @@
   },
   {
    "component": "cylinder_rear",
-   "label": "Rear cylinder · Ø91.5 mm bore (representative)",
+   "label": "Rear cylinder (representative)",
    "group": "ENGINE",
    "layer": "engine",
    "delay": 0.3,
