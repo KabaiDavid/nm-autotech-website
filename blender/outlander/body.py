@@ -507,13 +507,18 @@ def front_bumper(ctx):
     half = [V((0.945, 0.480, 1.048)), V((1.015, 0.548, 1.018)), V((1.075, 0.548, 0.952)), V((1.108, 0.515, 0.880)),
             V((1.110, 0.430, 0.800)), V((1.090, 0.300, 0.718)), V((1.075, 0.200, 0.690)), V((1.075, 0.0, 0.690))]
     loop = half + mirror_pts(list(reversed(half[:-1])))
-    tubes = [geo.tube(geo.fillet(loop, 0.06, 6), r, 18)]
+    # the photo landmarks are the tubes' outer surface: pull the nose in to
+    # x = 1.1255 (overall length 2,250 mm vs BRP 2,246; any further and the
+    # top tube meets the emblem); the legs and frame mounts stay put
+    def fit(pts):
+        return [V((p.x - 0.011 * geo.smoothstep(0.99, 1.10, p.x), p.y, p.z)) for p in pts]
+    tubes = [geo.tube(fit(geo.fillet(loop, 0.06, 6)), r, 18)]
     top = [V((1.075, 0.548, 0.952)), V((1.104, 0.420, 0.902)), V((1.118, 0.205, 0.868)), V((1.118, 0.0, 0.868))]
     top_full = top + mirror_pts(list(reversed(top[:-1])))
-    tubes.append(geo.tube(geo.fillet(top_full, 0.06, 6), r, 18))
+    tubes.append(geo.tube(fit(geo.fillet(top_full, 0.06, 6)), r, 18))
     for s in (1, -1):
         leg = [V((1.118, s * 0.219, 0.868)), V((1.076, s * 0.219, 0.690)), V((1.030, s * 0.219, 0.600)), V((0.985, s * 0.219, 0.556))]
-        tubes.append(geo.tube(geo.fillet(leg, 0.05, 6), r * 0.85, 16))
+        tubes.append(geo.tube(fit(geo.fillet(leg, 0.05, 6)), r * 0.85, 16))
     o = geo.obj('front_bumper', geo.join(*tubes), M['paint_orange'], k, sharp=50, uv=0.08)
     # mounting plates to the frame
     plates = []
@@ -534,13 +539,19 @@ def rear_bumper(ctx):
     half = [V((-0.960, 0.500, 0.925)), V((-1.080, 0.505, 0.920)), V((-1.125, 0.500, 0.895)), V((-1.135, 0.508, 0.820)),
             V((-1.135, 0.470, 0.760)), V((-1.135, 0.300, 0.740)), V((-1.135, 0.0, 0.740))]
     loop = half + mirror_pts(list(reversed(half[:-1])))
-    tubes = [geo.tube(geo.fillet(loop, 0.05, 6), r, 18)]
+    # the photo landmark is the tubes' outer surface: pull the loop in to
+    # x = -1.130 (overall length 2,255 mm vs BRP 2,246; the upper bars cannot
+    # come further forward without meeting the fascia at the taillights)
+    def fit(pts):
+        return [V((p.x + 0.0235 * geo.smoothstep(-1.04, -1.13, p.x), p.y, p.z)) for p in pts]
+    tubes = [geo.tube(fit(geo.fillet(loop, 0.05, 6)), r, 18)]
     for s in (1, -1):
-        upper = [V((-1.125, s * 0.500, 0.895)), V((-1.130, s * 0.420, 0.885)), V((-1.124, s * 0.305, 0.884)),
-                 V((-1.084, s * 0.285, 0.884))]
+        # starts on the (fitted) outer loop, stops just short of the fascia
+        upper = [fit([V((-1.125, s * 0.500, 0.895))])[0], V((-1.113, s * 0.420, 0.885)), V((-1.113, s * 0.305, 0.884)),
+                 V((-1.090, s * 0.288, 0.884))]
         tubes.append(geo.tube(geo.fillet(upper, 0.03, 6), r * 0.9, 16))
         # mounting legs forward to the rear V-struts of the frame
-        tubes.append(geo.tube([V((-1.130, s * 0.163, 0.740)), V((-0.998, s * 0.163, 0.740))], r * 0.85, 14))
+        tubes.append(geo.tube(fit([V((-1.130, s * 0.163, 0.740)), V((-0.998, s * 0.163, 0.740))]), r * 0.85, 14))
     geo.obj('rear_bumper', geo.join(*tubes), M['paint_orange'], k, sharp=50, uv=0.08)
     plates = [geo.box((0.010, 0.044, 0.050), center=(-1.004, s * 0.163, 0.740)) for s in (1, -1)]
     o = geo.obj('rear_bumper_mounts', geo.join(*plates), M['powder_black'], k, sharp=40, uv=0.05)

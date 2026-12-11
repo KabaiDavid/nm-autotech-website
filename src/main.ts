@@ -10,11 +10,11 @@ import { renderContent } from './ui/content';
 import { initContactForm } from './ui/contactForm';
 import { initFlatlay } from './ui/flatlay';
 import { initReveals, initParallax } from './ui/reveal';
-import { focusSlots as illustrationSlots, type FocusSlot } from './content/components';
-import { scanCopy } from './content/vehicle';
+import { focusSlots, type FocusSlot } from './content/vehicle';
 import media from './content/media.json';
 import { bell, smoothstep } from './utils/math';
 import type { Stage } from './scene/Stage';
+import type { Rect } from './scene/rig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,16 +55,6 @@ const scrollToEl = (el: HTMLElement) => scrollToY(el.getBoundingClientRect().top
 // ── Content & static UI ───────────────────────────────────────────────
 renderContent();
 
-// Scanned-vehicle mode swaps the vehicle-specific copy before anything animates.
-const scanMode = __SCAN_AVAILABLE__ && webgl;
-if (scanMode) {
-  document.querySelectorAll<HTMLElement>('[data-scan-copy]').forEach((el) => {
-    const html = scanCopy[el.dataset.scanCopy!];
-    if (!html) return;
-    el.innerHTML = html;
-    el.hidden = false;
-  });
-}
 initContactForm();
 initFlatlay();
 
@@ -103,7 +93,7 @@ const focusSpec = document.getElementById('focus-spec')!;
 const focusTotal = document.getElementById('focus-total')!;
 const focusPhoto = document.getElementById('focus-photo')!;
 let shownFocus = -1;
-const currentSlots = (): FocusSlot[] => stage?.focusSlots ?? illustrationSlots;
+const currentSlots = (): FocusSlot[] => stage?.focusSlots ?? focusSlots;
 
 type MediaEntry = { width: number; height: number; widths: number[]; lqip: string };
 function photoHTML(name: string, caption: string) {
@@ -114,33 +104,92 @@ function photoHTML(name: string, caption: string) {
   return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/media/${name}-${m.widths[0]}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${m.width}" height="${m.height}" alt="" loading="lazy" decoding="async" style="background-image:url(${m.lqip})"></picture><figcaption class="mono">${caption}</figcaption>`;
 }
 
-function setFocusContent(i: number, animate: boolean) {
+function fillFocus(i: number) {
   const slots = currentSlots();
   const s = slots[i];
   if (!s) return;
-  const apply = () => {
-    focusIndexEl.textContent = s.index;
-    focusTotal.textContent = String(slots.length).padStart(2, '0');
-    focusTitle.textContent = s.title;
-    focusBody.textContent = s.body;
-    focusSpec.innerHTML = s.spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-    focusSpec.hidden = s.spec.length === 0;
-    focusPhoto.innerHTML = s.photo ? photoHTML(s.photo.media, s.photo.caption) : '';
-    focusPhoto.hidden = !s.photo;
-  };
-  if (!animate) return apply();
+  focusIndexEl.textContent = s.index;
+  focusTotal.textContent = String(slots.length).padStart(2, '0');
+  focusTitle.textContent = s.title;
+  focusBody.textContent = s.body;
+  focusSpec.innerHTML = s.spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  focusSpec.hidden = s.spec.length === 0;
+  focusPhoto.innerHTML = s.photo ? photoHTML(s.photo.media, s.photo.caption) : '';
+  focusPhoto.hidden = !s.photo;
+}
+function setFocusContent(i: number, animate: boolean) {
+  if (!animate) return fillFocus(i);
   focusEl.classList.add('is-swapping');
   window.setTimeout(() => {
-    apply();
+    fillFocus(i);
     focusEl.classList.remove('is-swapping');
   }, 260);
 }
 setFocusContent(0, false);
 
+// ── Screen layout for the 3D composition ──────────────────────────────
+/**
+ * Free screen area (stage px) beside or above each chapter's copy, measured
+ * on resize: the vehicle is framed into it, and its labels stay inside it
+ * (and also clear of the progress rail, which the vehicle may pass behind).
+ */
+const frameAreas = new Map<string, Rect>();
+const labelAreas = new Map<string, Rect>();
+let fullArea: Rect = { left: 0, top: 0, right: 1e5, bottom: 1e5 };
+const noteEl = document.querySelector<HTMLElement>('.stage__note')!;
+
+function measureLayout() {
+  const s = sticky.getBoundingClientRect();
+  const W = s.width;
+  const H = s.height;
+  const rel = (el: HTMLElement): Rect => {
+    const t = el.style.transform;
+    el.style.transform = '';
+    const r = el.getBoundingClientRect();
+    el.style.transform = t;
+    return { left: r.left - s.left, top: r.top - s.top, right: r.right - s.left, bottom: r.bottom - s.top };
+  };
+  const mobile = isMobile();
+  const navBottom = document.getElementById('nav')!.offsetHeight;
+  const rail = rel(railEl);
+  const top = (mobile ? Math.max(navBottom, rail.bottom, rel(noteEl).bottom) : navBottom) + 12;
+  const railLeft = mobile ? W - 12 : Math.min(W - 12, rail.left - 16);
+  fullArea = { left: 12, top, right: W - 12, bottom: H - 24 };
+  frameAreas.clear();
+  labelAreas.clear();
+  for (const { el } of chapterWindows) {
+    const key = el.dataset.chapter!;
+    if (key === 'hint') continue;
+    const c = rel(el);
+    if (key === 'focus' && mobile) {
+      // the card changes height with its content: clear the tallest one
+      let tallest = 0;
+      currentSlots().forEach((_, i) => {
+        fillFocus(i);
+        tallest = Math.max(tallest, focusEl.offsetHeight);
+      });
+      fillFocus(Math.max(0, shownFocus));
+      c.top = c.bottom - tallest;
+    }
+    let a: Rect;
+    if (mobile || el.classList.contains('chapter--center')) a = { ...fullArea, bottom: c.top - 12 };
+    else if ((c.left + c.right) / 2 < W / 2) a = { ...fullArea, left: c.right + 24 };
+    else a = { ...fullArea, right: c.left - 24 };
+    frameAreas.set(key, a);
+    labelAreas.set(key, { ...a, right: Math.min(a.right, railLeft) });
+  }
+}
+
 let introDone = false;
 function updateOverlay(p: number) {
+  let lead = '';
+  let leadO = 0.04;
   for (const { el, win } of chapterWindows) {
     const o = bell(win[0], win[1], win[2], win[3], p);
+    if (o > leadO && labelAreas.has(el.dataset.chapter!)) {
+      leadO = o;
+      lead = el.dataset.chapter!;
+    }
     const shift = (1 - o) * (p < (win[1] + win[2]) / 2 ? 24 : -24);
     el.style.opacity = o.toFixed(3);
     el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
@@ -161,9 +210,11 @@ function updateOverlay(p: number) {
   railSteps.forEach((li, i) => li.classList.toggle('is-active', i === activeStep));
 
   if (stage) {
+    // labels keep clear of whichever copy is on screen
+    stage.setLabelBounds(labelAreas.get(lead) ?? fullArea);
     const fi = stage.focusIndex;
     if (fi >= 0 && fi !== shownFocus) {
-      setFocusContent(fi, shownFocus !== -1);
+      setFocusContent(fi, shownFocus !== -1 && !reduced);
       shownFocus = fi;
     }
   }
@@ -173,22 +224,19 @@ function updateOverlay(p: number) {
 async function initStage() {
   if (!webgl) return;
   const mobile = isMobile() || coarse;
-  const { Stage } = await import('./scene/Stage');
-  let rig: import('./scene/rig').VehicleRig | null = null;
-  if (scanMode) {
-    try {
-      advance(42, 'Loading 3D scan');
-      const { loadScannedVehicle } = await import('./scene/scanned');
-      rig = await loadScannedVehicle({ mobile, onProgress: (f) => advance(42 + f * 40) });
-    } catch (err) {
-      console.warn('3D scan failed to load; using the illustration.', err);
-    }
-  }
-  if (!rig) {
-    const { createIllustrationRig } = await import('./scene/rig');
-    rig = createIllustrationRig({ mobile });
+  const [{ Stage }, { loadVehicleModel }] = await Promise.all([import('./scene/Stage'), import('./scene/model')]);
+  let rig: import('./scene/rig').VehicleRig;
+  try {
+    advance(42, 'Loading 3D model');
+    rig = await loadVehicleModel({ mobile, onProgress: (f) => advance(42 + f * 40) });
+  } catch (err) {
+    // never substitute anything for the real model: show the photographic hero
+    console.warn('3D model failed to load; using the photographic fallback.', err);
+    root.classList.add('no-webgl');
+    return;
   }
   const canvas = document.getElementById('stage-canvas') as HTMLCanvasElement;
+  measureLayout();
   try {
     stage = new Stage({
       canvas,
@@ -196,15 +244,20 @@ async function initStage() {
       mobile,
       reducedMotion: reduced,
       rig,
+      area: (chapter) => frameAreas.get(chapter) ?? fullArea,
     });
   } catch (err) {
     console.warn('WebGL stage unavailable, using photographic fallback.', err);
+    rig.dispose();
     root.classList.add('no-webgl');
     return;
   }
   document.getElementById('part-count')!.textContent = String(stage.componentCount);
   setFocusContent(0, false);
-  const resize = () => stage!.resize(sticky.clientWidth, sticky.clientHeight);
+  const resize = () => {
+    measureLayout();
+    stage!.resize(sticky.clientWidth, sticky.clientHeight);
+  };
   resize();
   let rt = 0;
   window.addEventListener('resize', () => {

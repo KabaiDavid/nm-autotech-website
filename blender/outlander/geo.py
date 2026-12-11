@@ -115,10 +115,11 @@ def bake(o, sharp=None):
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
     old = o.data
+    name = old.name
     o.modifiers.clear()
     o.data = me
-    me.name = old.name
     bpy.data.meshes.remove(old)
+    me.name = name
     if sharp is not None:
         me.set_sharp_from_angle(angle=math.radians(sharp))
     return o

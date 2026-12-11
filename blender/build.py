@@ -89,11 +89,12 @@ def main():
     reset()
     only = [s for s in a.only.split(',') if s]
     ctx = build(only)
-    if os.path.exists(os.path.join(HERE, 'outlander', 'explode.py')):
-        from outlander import explode
-        explode.finalize(ctx)
-        if a.explode:
-            explode.pose(ctx, a.explode)
+    from outlander import explode
+    explode.finalize(ctx)
+    if not only:
+        explode.write_manifest(ctx, os.path.join(HERE, 'canam-outlander-1000r.hierarchy.json'))
+    if a.explode:
+        explode.pose(ctx, a.explode)
     bpy.context.view_layer.update()
     if a.check:
         import check
@@ -112,12 +113,16 @@ def main():
         w, h = (int(v) for v in a.res.split('x'))
         render.render([v for v in a.views.split(',') if v], a.render, res=(w, h), samples=a.samples)
         render.cleanup()
-    if a.explode and os.path.exists(os.path.join(HERE, 'outlander', 'explode.py')):
-        from outlander import explode
+    if a.explode:
         explode.pose(ctx, 0.0)
     if not a.no_save and not only:
-        bpy.ops.wm.save_as_mainfile(filepath=a.save, compress=True)
-        print('[build] saved', a.save)
+        # texture paths relative to the .blend so the file opens anywhere
+        start = os.path.dirname(os.path.abspath(a.save))
+        for img in bpy.data.images:
+            if img.filepath_raw and os.path.isabs(img.filepath_raw):
+                img.filepath_raw = bpy.path.relpath(img.filepath_raw, start=start)
+        bpy.ops.wm.save_as_mainfile(filepath=a.save, compress=True, relative_remap=False)
+        print('[build] saved', a.save, f'({os.path.getsize(a.save) / 2**20:.1f} MiB)')
     if not a.no_export and not only:
         from outlander import export
         export.glb(ctx, a.export)

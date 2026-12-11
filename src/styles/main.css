@@ -376,7 +376,7 @@ body::after {
   content: ''; position: absolute; left: -1px; top: -1px; width: 18px; height: 18px;
   border-left: 1px solid var(--white); border-top: 1px solid var(--white);
 }
-.focus__count { margin-left: 10px; color: var(--text-dim); }
+.focus__count { margin-left: 10px; color: var(--text-dim); white-space: nowrap; }
 .focus__title { font-size: clamp(1.4rem, 2.2vw, 2.1rem); margin: 18px 0 14px; line-height: 1; }
 .focus__body { font-size: 0.95rem; }
 .focus__spec { margin-top: 22px; border-top: 1px solid var(--line); }
@@ -627,7 +627,8 @@ body::after {
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   }
   .chapter--hero { padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .focus { left: var(--pad); right: var(--pad); width: auto; top: auto; bottom: max(36px, 5vh); translate: none; }
+  .focus { left: var(--pad); right: var(--pad); width: auto; top: auto; bottom: max(36px, 5vh); translate: none; padding: 24px 22px 22px; }
+  .focus .eyebrow__dash { display: none; }
   .focus__spec { display: none; }
   .focus__photo { display: none; }
   .focus__title { margin: 12px 0 10px; }

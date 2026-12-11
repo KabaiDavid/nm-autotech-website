@@ -1,0 +1,2902 @@
+{
+ "model": "Can-Am Outlander XT-P 1000R (2025) - visual reconstruction",
+ "units": "metres; glTF +Y up, +X vehicle forward, +Z vehicle right; origin on the ground between the axles",
+ "accuracy": "Visual reconstruction from BRP published dimensions and studio photographs. Not factory CAD. Engine internals, frame and suspension hard points are representative.",
+ "hierarchy": {
+  "VEHICLE": {
+   "BODY": [
+    "front_rack",
+    "rear_rack",
+    "front_fender_l",
+    "rear_fender_l",
+    "footwell_l",
+    "side_panel_l",
+    "rear_mudguard_l",
+    "front_fender_r",
+    "rear_fender_r",
+    "footwell_r",
+    "side_panel_r",
+    "rear_mudguard_r",
+    "front_fascia",
+    "lower_fascia",
+    "console",
+    "pod",
+    "seat",
+    "rear_fascia",
+    "front_bumper",
+    "rear_bumper",
+    "handlebar"
+   ],
+   "CHASSIS": [
+    "frame",
+    "skid_plate",
+    "steering",
+    "winch"
+   ],
+   "FRONT_SUSPENSION": [
+    "arm_upper_fl",
+    "arm_lower_fl",
+    "knuckle_fl",
+    "brake_fl",
+    "shock_fl",
+    "arm_upper_fr",
+    "arm_lower_fr",
+    "knuckle_fr",
+    "brake_fr",
+    "shock_fr",
+    "sway_bar"
+   ],
+   "REAR_SUSPENSION": [
+    "arm_upper_rl",
+    "arm_lower_rl",
+    "knuckle_rl",
+    "brake_rl",
+    "shock_rl",
+    "toe_link_rl",
+    "arm_upper_rr",
+    "arm_lower_rr",
+    "knuckle_rr",
+    "brake_rr",
+    "shock_rr",
+    "toe_link_rr"
+   ],
+   "WHEELS": [
+    "wheel_fl",
+    "wheel_fr",
+    "wheel_rl",
+    "wheel_rr"
+   ],
+   "ENGINE": [
+    "crankcase_left",
+    "crankcase_right",
+    "stator_cover",
+    "crankshaft",
+    "timing_chains",
+    "cylinder_front",
+    "head_front",
+    "camshafts_front",
+    "valve_cover_front",
+    "piston_front",
+    "conrod_front",
+    "cylinder_rear",
+    "head_rear",
+    "camshafts_rear",
+    "valve_cover_rear",
+    "piston_rear",
+    "conrod_rear",
+    "intake",
+    "airbox",
+    "oil_filter",
+    "starter",
+    "water_pump",
+    "radiator",
+    "cooling_fan",
+    "coolant_hoses"
+   ],
+   "TRANSMISSION": [
+    "cvt_cover",
+    "cvt_housing",
+    "primary_clutch",
+    "secondary_clutch",
+    "cvt_belt",
+    "gearbox",
+    "output_shaft"
+   ],
+   "DRIVETRAIN": [
+    "propshaft_front",
+    "propshaft_rear",
+    "front_diff",
+    "rear_gearcase",
+    "cv_axle_fl",
+    "cv_axle_fr",
+    "cv_axle_rl",
+    "cv_axle_rr"
+   ],
+   "EXHAUST": [
+    "exhaust_headers",
+    "muffler"
+   ],
+   "ELECTRICAL": [
+    "headlight_l",
+    "headlight_r",
+    "taillights",
+    "display",
+    "battery"
+   ]
+  }
+ },
+ "components": [
+  {
+   "component": "wheel_fl",
+   "label": "Front left wheel",
+   "group": "WHEELS",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.671,
+    0.3429,
+    -0.504
+   ],
+   "exploded": [
+    0.671,
+    0.3629,
+    -1.124
+   ],
+   "explode": [
+    0.0,
+    0.02,
+    -0.62
+   ],
+   "mounts_to": "knuckle_fl",
+   "joint": "bolted to the hub (four studs)",
+   "source": "BRP+REF",
+   "source_note": "tyre and rim sizes from the BRP specification; tread, rim and beadlock design from photographs"
+  },
+  {
+   "component": "wheel_fr",
+   "label": "Front right wheel",
+   "group": "WHEELS",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.671,
+    0.3429,
+    0.504
+   ],
+   "exploded": [
+    0.671,
+    0.3629,
+    1.124
+   ],
+   "explode": [
+    0.0,
+    0.02,
+    0.62
+   ],
+   "mounts_to": "knuckle_fr",
+   "joint": "bolted to the hub (four studs)",
+   "source": "BRP+REF",
+   "source_note": "tyre and rim sizes from the BRP specification; tread, rim and beadlock design from photographs"
+  },
+  {
+   "component": "wheel_rl",
+   "label": "Rear left wheel",
+   "group": "WHEELS",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    -0.478
+   ],
+   "exploded": [
+    -0.671,
+    0.3629,
+    -1.098
+   ],
+   "explode": [
+    0.0,
+    0.02,
+    -0.62
+   ],
+   "mounts_to": "knuckle_rl",
+   "joint": "bolted to the hub (four studs)",
+   "source": "BRP+REF",
+   "source_note": "tyre and rim sizes from the BRP specification; tread, rim and beadlock design from photographs"
+  },
+  {
+   "component": "wheel_rr",
+   "label": "Rear right wheel",
+   "group": "WHEELS",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    0.478
+   ],
+   "exploded": [
+    -0.671,
+    0.3629,
+    1.098
+   ],
+   "explode": [
+    0.0,
+    0.02,
+    0.62
+   ],
+   "mounts_to": "knuckle_rr",
+   "joint": "bolted to the hub (four studs)",
+   "source": "BRP+REF",
+   "source_note": "tyre and rim sizes from the BRP specification; tread, rim and beadlock design from photographs"
+  },
+  {
+   "component": "arm_upper_fl",
+   "label": "Front left upper A-arm",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.69333,
+    0.49067,
+    -0.26267
+   ],
+   "exploded": [
+    0.69333,
+    0.54067,
+    -0.42267
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    -0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "arm_lower_fl",
+   "label": "Front left lower A-arm",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.65167,
+    0.29467,
+    -0.24867
+   ],
+   "exploded": [
+    0.65167,
+    0.25467,
+    -0.40867
+   ],
+   "explode": [
+    0.0,
+    -0.04,
+    -0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "knuckle_fl",
+   "label": "Front left knuckle & hub",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.671,
+    0.3429,
+    -0.438
+   ],
+   "exploded": [
+    0.671,
+    0.3429,
+    -0.778
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.34
+   ],
+   "mounts_to": "arm_upper_fl,arm_lower_fl",
+   "joint": "upper and lower ball joints",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "brake_fl",
+   "label": "Front left brake · 214 mm disc",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.12,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.671,
+    0.3429,
+    -0.466
+   ],
+   "exploded": [
+    0.671,
+    0.3429,
+    -0.936
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.47
+   ],
+   "mounts_to": "knuckle_fl",
+   "joint": "disc on the hub, caliper bolted to the knuckle",
+   "source": "BRP+REP",
+   "source_note": "disc diameter from BRP; caliper and carrier shapes representative"
+  },
+  {
+   "component": "shock_fl",
+   "label": "Front left FOX 1.5 PODIUM QS3 shock",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.5275,
+    0.5275,
+    -0.306
+   ],
+   "exploded": [
+    0.5275,
+    0.7275,
+    -0.526
+   ],
+   "explode": [
+    0.0,
+    0.2,
+    -0.22
+   ],
+   "mounts_to": "frame,arm_lower_fl",
+   "joint": "upper eye on the frame, lower eye on the lower A-arm",
+   "source": "BRP+REP",
+   "source_note": "shock model from BRP; dimensions and mounting points representative"
+  },
+  {
+   "component": "arm_upper_fr",
+   "label": "Front right upper A-arm",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "front-suspension",
+   "focus_label": true,
+   "origin": [
+    0.69333,
+    0.49067,
+    0.26267
+   ],
+   "exploded": [
+    0.69333,
+    0.54067,
+    0.42267
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "arm_lower_fr",
+   "label": "Front right lower A-arm",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "front-suspension",
+   "focus_label": true,
+   "origin": [
+    0.65167,
+    0.29467,
+    0.24867
+   ],
+   "exploded": [
+    0.65167,
+    0.25467,
+    0.40867
+   ],
+   "explode": [
+    0.0,
+    -0.04,
+    0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "knuckle_fr",
+   "label": "Front right knuckle & hub",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "front-suspension",
+   "focus_label": true,
+   "origin": [
+    0.671,
+    0.3429,
+    0.438
+   ],
+   "exploded": [
+    0.671,
+    0.3429,
+    0.778
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.34
+   ],
+   "mounts_to": "arm_upper_fr,arm_lower_fr",
+   "joint": "upper and lower ball joints",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "brake_fr",
+   "label": "Front right brake · 214 mm disc",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.12,
+   "focus": "front-suspension",
+   "focus_label": true,
+   "origin": [
+    0.671,
+    0.3429,
+    0.466
+   ],
+   "exploded": [
+    0.671,
+    0.3429,
+    0.936
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.47
+   ],
+   "mounts_to": "knuckle_fr",
+   "joint": "disc on the hub, caliper bolted to the knuckle",
+   "source": "BRP+REP",
+   "source_note": "disc diameter from BRP; caliper and carrier shapes representative"
+  },
+  {
+   "component": "shock_fr",
+   "label": "Front right FOX 1.5 PODIUM QS3 shock",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "front-suspension",
+   "focus_label": true,
+   "origin": [
+    0.5275,
+    0.5275,
+    0.306
+   ],
+   "exploded": [
+    0.5275,
+    0.7275,
+    0.526
+   ],
+   "explode": [
+    0.0,
+    0.2,
+    0.22
+   ],
+   "mounts_to": "frame,arm_lower_fr",
+   "joint": "upper eye on the frame, lower eye on the lower A-arm",
+   "source": "BRP+REP",
+   "source_note": "shock model from BRP; dimensions and mounting points representative"
+  },
+  {
+   "component": "arm_upper_rl",
+   "label": "Rear left upper A-arm",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.645,
+    0.49067,
+    -0.25467
+   ],
+   "exploded": [
+    -0.645,
+    0.54067,
+    -0.41467
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    -0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "arm_lower_rl",
+   "label": "Rear left lower A-arm",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.68667,
+    0.296,
+    -0.238
+   ],
+   "exploded": [
+    -0.68667,
+    0.256,
+    -0.398
+   ],
+   "explode": [
+    0.0,
+    -0.04,
+    -0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "knuckle_rl",
+   "label": "Rear left knuckle & hub",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    -0.414
+   ],
+   "exploded": [
+    -0.671,
+    0.3429,
+    -0.754
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.34
+   ],
+   "mounts_to": "arm_upper_rl,arm_lower_rl",
+   "joint": "upper and lower ball joints",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "brake_rl",
+   "label": "Rear left brake · 214 mm disc",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.12,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    -0.44
+   ],
+   "exploded": [
+    -0.671,
+    0.3429,
+    -0.91
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.47
+   ],
+   "mounts_to": "knuckle_rl",
+   "joint": "disc on the hub, caliper bolted to the knuckle",
+   "source": "BRP+REP",
+   "source_note": "disc diameter from BRP; caliper and carrier shapes representative"
+  },
+  {
+   "component": "shock_rl",
+   "label": "Rear left FOX 1.5 PODIUM QS3 shock",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.7825,
+    0.545,
+    -0.305
+   ],
+   "exploded": [
+    -0.7825,
+    0.745,
+    -0.525
+   ],
+   "explode": [
+    0.0,
+    0.2,
+    -0.22
+   ],
+   "mounts_to": "frame,arm_lower_rl",
+   "joint": "upper eye on the frame, lower eye on the lower A-arm",
+   "source": "BRP+REP",
+   "source_note": "shock model from BRP; dimensions and mounting points representative"
+  },
+  {
+   "component": "toe_link_rl",
+   "label": "Rear left toe link",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.585,
+    0.27,
+    -0.28
+   ],
+   "exploded": [
+    -0.585,
+    0.22,
+    -0.42
+   ],
+   "explode": [
+    0.0,
+    -0.05,
+    -0.14
+   ],
+   "mounts_to": "frame,knuckle_rl",
+   "joint": "rod ends on the frame and the knuckle",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "arm_upper_rr",
+   "label": "Rear right upper A-arm",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.645,
+    0.49067,
+    0.25467
+   ],
+   "exploded": [
+    -0.645,
+    0.54067,
+    0.41467
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "arm_lower_rr",
+   "label": "Rear right lower A-arm",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.68667,
+    0.296,
+    0.238
+   ],
+   "exploded": [
+    -0.68667,
+    0.256,
+    0.398
+   ],
+   "explode": [
+    0.0,
+    -0.04,
+    0.16
+   ],
+   "mounts_to": "frame",
+   "joint": "pivot bushings on the frame",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "knuckle_rr",
+   "label": "Rear right knuckle & hub",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    0.414
+   ],
+   "exploded": [
+    -0.671,
+    0.3429,
+    0.754
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.34
+   ],
+   "mounts_to": "arm_upper_rr,arm_lower_rr",
+   "joint": "upper and lower ball joints",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "brake_rr",
+   "label": "Rear right brake · 214 mm disc",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.12,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.3429,
+    0.44
+   ],
+   "exploded": [
+    -0.671,
+    0.3429,
+    0.91
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.47
+   ],
+   "mounts_to": "knuckle_rr",
+   "joint": "disc on the hub, caliper bolted to the knuckle",
+   "source": "BRP+REP",
+   "source_note": "disc diameter from BRP; caliper and carrier shapes representative"
+  },
+  {
+   "component": "shock_rr",
+   "label": "Rear right FOX 1.5 PODIUM QS3 shock",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.7825,
+    0.545,
+    0.305
+   ],
+   "exploded": [
+    -0.7825,
+    0.745,
+    0.525
+   ],
+   "explode": [
+    0.0,
+    0.2,
+    0.22
+   ],
+   "mounts_to": "frame,arm_lower_rr",
+   "joint": "upper eye on the frame, lower eye on the lower A-arm",
+   "source": "BRP+REP",
+   "source_note": "shock model from BRP; dimensions and mounting points representative"
+  },
+  {
+   "component": "toe_link_rr",
+   "label": "Rear right toe link",
+   "group": "REAR_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.08,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.585,
+    0.27,
+    0.28
+   ],
+   "exploded": [
+    -0.585,
+    0.22,
+    0.42
+   ],
+   "explode": [
+    0.0,
+    -0.05,
+    0.14
+   ],
+   "mounts_to": "frame,knuckle_rr",
+   "joint": "rod ends on the frame and the knuckle",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "sway_bar",
+   "label": "Front sway bar",
+   "group": "FRONT_SUSPENSION",
+   "layer": "approach",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.79,
+    0.43,
+    -0.0
+   ],
+   "exploded": [
+    0.99,
+    0.35,
+    -0.0
+   ],
+   "explode": [
+    0.2,
+    -0.08,
+    -0.0
+   ],
+   "mounts_to": "frame,arm_lower_fl,arm_lower_fr",
+   "joint": "bushings on the frame, drop links to both lower A-arms",
+   "source": "REP",
+   "source_note": "layout from photographs; pivot points are not factory hard points"
+  },
+  {
+   "component": "frame",
+   "label": "Tubular steel frame",
+   "group": "CHASSIS",
+   "layer": "engine",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.0,
+    0.55,
+    -0.0
+   ],
+   "exploded": [
+    0.0,
+    0.55,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mounts_to": "",
+   "joint": "reference structure: every assembly mounts to it",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "skid_plate",
+   "label": "Engine skid plate",
+   "group": "CHASSIS",
+   "layer": "approach",
+   "delay": 0.04,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.0,
+    0.3,
+    -0.0
+   ],
+   "exploded": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    -0.3,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted under the lower frame rails",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "steering",
+   "label": "Steering column · Tri-Mode DPS",
+   "group": "CHASSIS",
+   "layer": "engine",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.414,
+    0.7075,
+    -0.0075
+   ],
+   "exploded": [
+    0.464,
+    0.9275,
+    -0.0075
+   ],
+   "explode": [
+    0.05,
+    0.22,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "column bearings in the frame; tie rods to both front knuckles",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "winch",
+   "label": "3,500 lb winch",
+   "group": "CHASSIS",
+   "layer": "approach",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.985,
+    0.415,
+    -0.0
+   ],
+   "exploded": [
+    1.285,
+    0.375,
+    -0.0
+   ],
+   "explode": [
+    0.3,
+    -0.04,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the winch plate in the front of the frame",
+   "source": "BRP+REP",
+   "source_note": "fitted winch per BRP; drum and motor dimensions representative"
+  },
+  {
+   "component": "crankcase_left",
+   "label": "Crankcase · left half",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.32,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.035,
+    0.505,
+    -0.0525
+   ],
+   "exploded": [
+    -0.035,
+    0.505,
+    -0.3525
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.3
+   ],
+   "mounts_to": "frame",
+   "joint": "rubber-isolated engine mounts on the frame",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "crankcase_right",
+   "label": "Crankcase · right half",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.32,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    -0.035,
+    0.505,
+    0.0525
+   ],
+   "exploded": [
+    -0.035,
+    0.505,
+    0.3525
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "mounts_to": "crankcase_left",
+   "joint": "bolted at the crankcase parting plane",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "stator_cover",
+   "label": "Magneto cover",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.035,
+    0.505,
+    0.135
+   ],
+   "exploded": [
+    -0.035,
+    0.505,
+    0.655
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.52
+   ],
+   "mounts_to": "crankcase_right",
+   "joint": "bolted over the magneto",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "crankshaft",
+   "label": "Crankshaft · single shared pin",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.36,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    -0.035,
+    0.505,
+    -0.0
+   ],
+   "exploded": [
+    -0.035,
+    0.405,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    -0.1,
+    -0.0
+   ],
+   "mounts_to": "crankcase_left,crankcase_right",
+   "joint": "main bearings in both crankcase halves",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "timing_chains",
+   "label": "Cam timing chains",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.4,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    -0.035,
+    0.655,
+    -0.0
+   ],
+   "exploded": [
+    -0.035,
+    0.955,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    0.3,
+    -0.0
+   ],
+   "mounts_to": "crankshaft,camshafts_front,camshafts_rear",
+   "joint": "crank sprockets drive the cam sprockets through the chain tunnels",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cylinder_front",
+   "label": "Front cylinder · Ø91.5 mm bore (representative)",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    0.06142,
+    0.61991,
+    0.018
+   ],
+   "exploded": [
+    0.20283,
+    0.78844,
+    0.018
+   ],
+   "explode": [
+    0.14141,
+    0.16853,
+    -0.0
+   ],
+   "mounts_to": "crankcase_left,crankcase_right",
+   "joint": "liner spigot in the crankcase mouth, studs through the deck",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "head_front",
+   "label": "Front cylinder head · DOHC",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.26,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    0.11606,
+    0.68502,
+    0.018
+   ],
+   "exploded": [
+    0.34746,
+    0.9608,
+    0.018
+   ],
+   "explode": [
+    0.2314,
+    0.27578,
+    -0.0
+   ],
+   "mounts_to": "cylinder_front",
+   "joint": "head gasket on the cylinder deck, studs to the crankcase",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "camshafts_front",
+   "label": "Front camshafts · intake & exhaust",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.22,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    0.15012,
+    0.72562,
+    0.018
+   ],
+   "exploded": [
+    0.44581,
+    1.078,
+    -0.002
+   ],
+   "explode": [
+    0.29568,
+    0.35238,
+    -0.02
+   ],
+   "mounts_to": "head_front",
+   "joint": "journals in the cam saddles of the head",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "valve_cover_front",
+   "label": "Front valve cover",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.18,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    0.15527,
+    0.73175,
+    0.018
+   ],
+   "exploded": [
+    0.51523,
+    1.16073,
+    0.018
+   ],
+   "explode": [
+    0.35996,
+    0.42898,
+    -0.0
+   ],
+   "mounts_to": "head_front",
+   "joint": "bolted on the head with a gasket",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "piston_front",
+   "label": "Front piston",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.34,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    0.06347,
+    0.62235,
+    0.018
+   ],
+   "exploded": [
+    0.2563,
+    0.85216,
+    0.018
+   ],
+   "explode": [
+    0.19284,
+    0.22981,
+    -0.0
+   ],
+   "mounts_to": "conrod_front",
+   "joint": "gudgeon pin in the small end; runs in the cylinder bore",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "conrod_front",
+   "label": "Front connecting rod",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.36,
+   "focus": "engine",
+   "focus_label": true,
+   "origin": [
+    0.02887,
+    0.55335,
+    0.009
+   ],
+   "exploded": [
+    0.14458,
+    0.69123,
+    0.009
+   ],
+   "explode": [
+    0.1157,
+    0.13789,
+    -0.0
+   ],
+   "mounts_to": "crankshaft",
+   "joint": "big end on the shared crank pin",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cylinder_rear",
+   "label": "Rear cylinder · Ø91.5 mm bore (representative)",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.13142,
+    0.61991,
+    -0.018
+   ],
+   "exploded": [
+    -0.27283,
+    0.78844,
+    -0.018
+   ],
+   "explode": [
+    -0.14141,
+    0.16853,
+    -0.0
+   ],
+   "mounts_to": "crankcase_left,crankcase_right",
+   "joint": "liner spigot in the crankcase mouth, studs through the deck",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "head_rear",
+   "label": "Rear cylinder head · DOHC",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.26,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.18606,
+    0.68502,
+    -0.018
+   ],
+   "exploded": [
+    -0.41746,
+    0.9608,
+    -0.018
+   ],
+   "explode": [
+    -0.2314,
+    0.27578,
+    -0.0
+   ],
+   "mounts_to": "cylinder_rear",
+   "joint": "head gasket on the cylinder deck, studs to the crankcase",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "camshafts_rear",
+   "label": "Rear camshafts · intake & exhaust",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.22,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.22012,
+    0.72562,
+    -0.018
+   ],
+   "exploded": [
+    -0.51581,
+    1.078,
+    -0.038
+   ],
+   "explode": [
+    -0.29568,
+    0.35238,
+    -0.02
+   ],
+   "mounts_to": "head_rear",
+   "joint": "journals in the cam saddles of the head",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "valve_cover_rear",
+   "label": "Rear valve cover",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.18,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.22527,
+    0.73175,
+    -0.018
+   ],
+   "exploded": [
+    -0.58523,
+    1.16073,
+    -0.018
+   ],
+   "explode": [
+    -0.35996,
+    0.42898,
+    -0.0
+   ],
+   "mounts_to": "head_rear",
+   "joint": "bolted on the head with a gasket",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "piston_rear",
+   "label": "Rear piston",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.34,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.10619,
+    0.58984,
+    -0.018
+   ],
+   "exploded": [
+    -0.29902,
+    0.81965,
+    -0.018
+   ],
+   "explode": [
+    -0.19284,
+    0.22981,
+    -0.0
+   ],
+   "mounts_to": "conrod_rear",
+   "joint": "gudgeon pin in the small end; runs in the cylinder bore",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "conrod_rear",
+   "label": "Rear connecting rod",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.36,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    -0.04953,
+    0.53709,
+    -0.009
+   ],
+   "exploded": [
+    -0.16523,
+    0.67498,
+    -0.009
+   ],
+   "explode": [
+    -0.1157,
+    0.13789,
+    -0.0
+   ],
+   "mounts_to": "crankshaft",
+   "joint": "big end on the shared crank pin",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "intake",
+   "label": "Intake · iTC throttle body (EFI)",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.16,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    -0.045,
+    0.835,
+    -0.0
+   ],
+   "exploded": [
+    -0.045,
+    1.255,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    0.42,
+    -0.0
+   ],
+   "mounts_to": "head_front,head_rear",
+   "joint": "throttle body on runners to both intake ports",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "airbox",
+   "label": "Airbox & intake boot (representative)",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.1,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    -0.56,
+    0.7925,
+    -0.0
+   ],
+   "exploded": [
+    -0.62,
+    1.2525,
+    -0.0
+   ],
+   "explode": [
+    -0.06,
+    0.46,
+    -0.0
+   ],
+   "mounts_to": "frame,intake",
+   "joint": "on the frame under the seat; boot clamped to the throttle body",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "oil_filter",
+   "label": "Oil filter",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    0.115,
+    0.435,
+    0.062
+   ],
+   "exploded": [
+    0.295,
+    0.435,
+    0.162
+   ],
+   "explode": [
+    0.18,
+    0.0,
+    0.1
+   ],
+   "mounts_to": "crankcase_right",
+   "joint": "screwed onto the crankcase",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "starter",
+   "label": "Starter motor",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    0.065,
+    0.425,
+    -0.04
+   ],
+   "exploded": [
+    0.245,
+    0.285,
+    -0.16
+   ],
+   "explode": [
+    0.18,
+    -0.14,
+    -0.12
+   ],
+   "mounts_to": "crankcase_left",
+   "joint": "bolted to the crankcase, engages the starter gear",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "water_pump",
+   "label": "Water pump & thermostat",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "engine",
+   "focus_label": false,
+   "origin": [
+    0.025,
+    0.605,
+    -0.0
+   ],
+   "exploded": [
+    0.125,
+    0.905,
+    -0.0
+   ],
+   "explode": [
+    0.1,
+    0.3,
+    -0.0
+   ],
+   "mounts_to": "crankcase_left",
+   "joint": "mounted in the V between the cylinders",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cvt_cover",
+   "label": "CVT cover · pDrive",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.04,
+   "focus": "cvt",
+   "focus_label": true,
+   "origin": [
+    -0.1675,
+    0.4975,
+    -0.211
+   ],
+   "exploded": [
+    -0.1675,
+    0.5375,
+    -0.931
+   ],
+   "explode": [
+    0.0,
+    0.04,
+    -0.72
+   ],
+   "mounts_to": "cvt_housing",
+   "joint": "bolted on the CVT housing",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cvt_housing",
+   "label": "CVT housing",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.12,
+   "focus": "cvt",
+   "focus_label": true,
+   "origin": [
+    -0.1675,
+    0.4975,
+    -0.144
+   ],
+   "exploded": [
+    -0.1675,
+    0.5175,
+    -0.504
+   ],
+   "explode": [
+    0.0,
+    0.02,
+    -0.36
+   ],
+   "mounts_to": "crankcase_left",
+   "joint": "bolted to the left side of the crankcase",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "primary_clutch",
+   "label": "Primary clutch · drive pulley",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.08,
+   "focus": "cvt",
+   "focus_label": true,
+   "origin": [
+    -0.035,
+    0.505,
+    -0.17
+   ],
+   "exploded": [
+    -0.035,
+    0.565,
+    -0.69
+   ],
+   "explode": [
+    0.0,
+    0.06,
+    -0.52
+   ],
+   "mounts_to": "crankshaft",
+   "joint": "on the left end of the crankshaft",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "secondary_clutch",
+   "label": "Secondary clutch · driven pulley",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.08,
+   "focus": "cvt",
+   "focus_label": true,
+   "origin": [
+    -0.3,
+    0.49,
+    -0.17
+   ],
+   "exploded": [
+    -0.3,
+    0.55,
+    -0.69
+   ],
+   "explode": [
+    0.0,
+    0.06,
+    -0.52
+   ],
+   "mounts_to": "gearbox",
+   "joint": "on the gearbox input shaft",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cvt_belt",
+   "label": "CVT drive belt",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.06,
+   "focus": "cvt",
+   "focus_label": true,
+   "origin": [
+    -0.1675,
+    0.4975,
+    -0.15
+   ],
+   "exploded": [
+    -0.1675,
+    0.6575,
+    -0.75
+   ],
+   "explode": [
+    0.0,
+    0.16,
+    -0.6
+   ],
+   "mounts_to": "primary_clutch,secondary_clutch",
+   "joint": "runs between the pulley sheaves",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "gearbox",
+   "label": "Gearbox · L / H / N / R / P",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    -0.26,
+    0.48,
+    -0.0
+   ],
+   "exploded": [
+    -0.26,
+    0.48,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mounts_to": "crankcase_left,crankcase_right",
+   "joint": "shafts in bearings in the crankcase",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "output_shaft",
+   "label": "Output shaft · 2WD / 4WD",
+   "group": "TRANSMISSION",
+   "layer": "engine",
+   "delay": 0.3,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    -0.09,
+    0.364,
+    0.05
+   ],
+   "exploded": [
+    -0.09,
+    0.224,
+    0.05
+   ],
+   "explode": [
+    0.0,
+    -0.14,
+    -0.0
+   ],
+   "mounts_to": "gearbox",
+   "joint": "bevel drive from the countershaft",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "propshaft_front",
+   "label": "Front propshaft",
+   "group": "DRIVETRAIN",
+   "layer": "engine",
+   "delay": 0.24,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    0.3305,
+    0.3745,
+    0.05
+   ],
+   "exploded": [
+    0.4305,
+    0.1945,
+    0.05
+   ],
+   "explode": [
+    0.1,
+    -0.18,
+    -0.0
+   ],
+   "mounts_to": "output_shaft,front_diff",
+   "joint": "universal joints on the output shaft and the diff pinion",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "propshaft_rear",
+   "label": "Rear propshaft",
+   "group": "DRIVETRAIN",
+   "layer": "engine",
+   "delay": 0.24,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    -0.4205,
+    0.3745,
+    0.05
+   ],
+   "exploded": [
+    -0.5205,
+    0.1945,
+    0.05
+   ],
+   "explode": [
+    -0.1,
+    -0.18,
+    -0.0
+   ],
+   "mounts_to": "output_shaft,rear_gearcase",
+   "joint": "universal joints on the output shaft and the gearcase pinion",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "front_diff",
+   "label": "Visco-4Lok front differential",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.22,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    0.671,
+    0.4,
+    0.01
+   ],
+   "exploded": [
+    0.911,
+    0.3,
+    0.01
+   ],
+   "explode": [
+    0.24,
+    -0.1,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the front of the frame",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "rear_gearcase",
+   "label": "Rear gearcase",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.22,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    -0.671,
+    0.4,
+    0.01
+   ],
+   "exploded": [
+    -0.911,
+    0.3,
+    0.01
+   ],
+   "explode": [
+    -0.24,
+    -0.1,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the rear of the frame",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cv_axle_fl",
+   "label": "Front left CV axle",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.16,
+   "focus": "driveline",
+   "focus_label": false,
+   "origin": [
+    0.671,
+    0.37145,
+    -0.2585
+   ],
+   "exploded": [
+    0.671,
+    0.31145,
+    -0.3585
+   ],
+   "explode": [
+    0.0,
+    -0.06,
+    -0.1
+   ],
+   "mounts_to": "front_diff,knuckle_fl",
+   "joint": "inner CV joint in the diff, outer joint through the hub",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cv_axle_fr",
+   "label": "Front right CV axle",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.16,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    0.671,
+    0.37145,
+    0.2585
+   ],
+   "exploded": [
+    0.671,
+    0.31145,
+    0.3585
+   ],
+   "explode": [
+    0.0,
+    -0.06,
+    0.1
+   ],
+   "mounts_to": "front_diff,knuckle_fr",
+   "joint": "inner CV joint in the diff, outer joint through the hub",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cv_axle_rl",
+   "label": "Rear left CV axle",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.16,
+   "focus": "driveline",
+   "focus_label": false,
+   "origin": [
+    -0.671,
+    0.37145,
+    -0.2465
+   ],
+   "exploded": [
+    -0.671,
+    0.31145,
+    -0.3465
+   ],
+   "explode": [
+    0.0,
+    -0.06,
+    -0.1
+   ],
+   "mounts_to": "rear_gearcase,knuckle_rl",
+   "joint": "inner CV joint in the gearcase, outer joint through the hub",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cv_axle_rr",
+   "label": "Rear right CV axle",
+   "group": "DRIVETRAIN",
+   "layer": "approach",
+   "delay": 0.16,
+   "focus": "driveline",
+   "focus_label": true,
+   "origin": [
+    -0.671,
+    0.37145,
+    0.2465
+   ],
+   "exploded": [
+    -0.671,
+    0.31145,
+    0.3465
+   ],
+   "explode": [
+    0.0,
+    -0.06,
+    0.1
+   ],
+   "mounts_to": "rear_gearcase,knuckle_rr",
+   "joint": "inner CV joint in the gearcase, outer joint through the hub",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "exhaust_headers",
+   "label": "Exhaust headers & collector",
+   "group": "EXHAUST",
+   "layer": "engine",
+   "delay": 0.18,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    -0.1,
+    0.52,
+    0.15
+   ],
+   "exploded": [
+    -0.1,
+    0.46,
+    0.45
+   ],
+   "explode": [
+    0.0,
+    -0.06,
+    0.3
+   ],
+   "mounts_to": "head_front,head_rear",
+   "joint": "flanged to both exhaust ports",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "muffler",
+   "label": "Muffler · spark arrestor",
+   "group": "EXHAUST",
+   "layer": "approach",
+   "delay": 0.16,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    -0.915,
+    0.625,
+    -0.0
+   ],
+   "exploded": [
+    -1.255,
+    0.585,
+    -0.0
+   ],
+   "explode": [
+    -0.34,
+    -0.04,
+    -0.0
+   ],
+   "mounts_to": "exhaust_headers,frame",
+   "joint": "link pipe in the collector; hangers on the rear sub-frame",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "radiator",
+   "label": "Radiator",
+   "group": "ENGINE",
+   "layer": "approach",
+   "delay": 0.14,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    0.905,
+    0.63,
+    -0.0
+   ],
+   "exploded": [
+    1.325,
+    0.73,
+    -0.0
+   ],
+   "explode": [
+    0.42,
+    0.1,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "front frame mounts",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "cooling_fan",
+   "label": "Cooling fan",
+   "group": "ENGINE",
+   "layer": "approach",
+   "delay": 0.14,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    0.855,
+    0.63,
+    -0.0
+   ],
+   "exploded": [
+    1.135,
+    0.73,
+    -0.0
+   ],
+   "explode": [
+    0.28,
+    0.1,
+    -0.0
+   ],
+   "mounts_to": "radiator",
+   "joint": "shroud bolted to the radiator",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "coolant_hoses",
+   "label": "Coolant hoses",
+   "group": "ENGINE",
+   "layer": "engine",
+   "delay": 0.2,
+   "focus": "breathing",
+   "focus_label": true,
+   "origin": [
+    0.45,
+    0.62,
+    -0.0
+   ],
+   "exploded": [
+    0.55,
+    0.88,
+    -0.0
+   ],
+   "explode": [
+    0.1,
+    0.26,
+    -0.0
+   ],
+   "mounts_to": "radiator,water_pump",
+   "joint": "clamped to the radiator necks and the engine spigots",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  },
+  {
+   "component": "front_rack",
+   "label": "Front rack · 54.4 kg capacity",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.825,
+    1.06,
+    -0.0
+   ],
+   "exploded": [
+    0.925,
+    1.68,
+    -0.0
+   ],
+   "explode": [
+    0.1,
+    0.62,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the rack mounts on the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_rack",
+   "label": "Rear rack · 109 kg capacity",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.856,
+    1.05,
+    -0.0
+   ],
+   "exploded": [
+    -0.976,
+    1.67,
+    -0.0
+   ],
+   "explode": [
+    -0.12,
+    0.62,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the rack mounts on the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "front_fender_l",
+   "label": "Left front fender",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.64,
+    0.95,
+    -0.5
+   ],
+   "exploded": [
+    0.7,
+    1.25,
+    -0.96
+   ],
+   "explode": [
+    0.06,
+    0.3,
+    -0.46
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame; overlaps the neighbouring panels",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_fender_l",
+   "label": "Left rear fender",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.7,
+    0.95,
+    -0.5
+   ],
+   "exploded": [
+    -0.76,
+    1.25,
+    -0.96
+   ],
+   "explode": [
+    -0.06,
+    0.3,
+    -0.46
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame; overlaps the neighbouring panels",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "footwell_l",
+   "label": "Left footwell",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.02,
+    0.42,
+    -0.4
+   ],
+   "exploded": [
+    -0.02,
+    0.32,
+    -0.82
+   ],
+   "explode": [
+    0.0,
+    -0.1,
+    -0.42
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the footrest tubes of the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "side_panel_l",
+   "label": "Left side panel",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.04,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.13,
+    0.86,
+    -0.29
+   ],
+   "exploded": [
+    0.13,
+    0.96,
+    -0.79
+   ],
+   "explode": [
+    0.0,
+    0.1,
+    -0.5
+   ],
+   "mounts_to": "frame,console",
+   "joint": "clipped to the frame and the console",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_mudguard_l",
+   "label": "Left rear mud guard",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -1.04,
+    0.73,
+    -0.39
+   ],
+   "exploded": [
+    -1.34,
+    0.69,
+    -0.59
+   ],
+   "explode": [
+    -0.3,
+    -0.04,
+    -0.2
+   ],
+   "mounts_to": "rear_fender_l",
+   "joint": "screwed to the rear fender",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "front_fender_r",
+   "label": "Right front fender",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.64,
+    0.95,
+    0.5
+   ],
+   "exploded": [
+    0.7,
+    1.25,
+    0.96
+   ],
+   "explode": [
+    0.06,
+    0.3,
+    0.46
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame; overlaps the neighbouring panels",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_fender_r",
+   "label": "Right rear fender",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.7,
+    0.95,
+    0.5
+   ],
+   "exploded": [
+    -0.76,
+    1.25,
+    0.96
+   ],
+   "explode": [
+    -0.06,
+    0.3,
+    0.46
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame; overlaps the neighbouring panels",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "footwell_r",
+   "label": "Right footwell",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.02,
+    0.42,
+    0.4
+   ],
+   "exploded": [
+    -0.02,
+    0.32,
+    0.82
+   ],
+   "explode": [
+    0.0,
+    -0.1,
+    0.42
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the footrest tubes of the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "side_panel_r",
+   "label": "Right side panel",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.04,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.13,
+    0.86,
+    0.29
+   ],
+   "exploded": [
+    0.13,
+    0.96,
+    0.79
+   ],
+   "explode": [
+    0.0,
+    0.1,
+    0.5
+   ],
+   "mounts_to": "frame,console",
+   "joint": "clipped to the frame and the console",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_mudguard_r",
+   "label": "Right rear mud guard",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.06,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -1.04,
+    0.73,
+    0.39
+   ],
+   "exploded": [
+    -1.34,
+    0.69,
+    0.59
+   ],
+   "explode": [
+    -0.3,
+    -0.04,
+    0.2
+   ],
+   "mounts_to": "rear_fender_r",
+   "joint": "screwed to the rear fender",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "front_fascia",
+   "label": "Front fascia",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    1.04,
+    0.85,
+    -0.0
+   ],
+   "exploded": [
+    1.56,
+    0.95,
+    -0.0
+   ],
+   "explode": [
+    0.52,
+    0.1,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "screwed and clipped to the frame brackets",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "lower_fascia",
+   "label": "Lower front panel",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.04,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    1.0,
+    0.58,
+    -0.0
+   ],
+   "exploded": [
+    1.6,
+    0.46,
+    -0.0
+   ],
+   "explode": [
+    0.6,
+    -0.12,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "screwed and clipped to the frame brackets",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "console",
+   "label": "Console & fuel-tank cover",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.03,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.18,
+    1.02,
+    -0.0
+   ],
+   "exploded": [
+    0.18,
+    1.48,
+    -0.0
+   ],
+   "explode": [
+    0.0,
+    0.46,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "screwed to the frame over the fuel tank",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "pod",
+   "label": "Instrument pod",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.43,
+    1.15,
+    -0.0
+   ],
+   "exploded": [
+    0.47,
+    1.67,
+    -0.0
+   ],
+   "explode": [
+    0.04,
+    0.52,
+    -0.0
+   ],
+   "mounts_to": "steering",
+   "joint": "turns with the steering column",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "seat",
+   "label": "Seat · special edition",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.28,
+    0.95,
+    -0.0
+   ],
+   "exploded": [
+    -0.32,
+    1.55,
+    -0.0
+   ],
+   "explode": [
+    -0.04,
+    0.6,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "latches onto the frame; removes without tools",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_fascia",
+   "label": "Rear fascia",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.02,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -1.09,
+    0.88,
+    -0.0
+   ],
+   "exploded": [
+    -1.59,
+    0.96,
+    -0.0
+   ],
+   "explode": [
+    -0.5,
+    0.08,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "screwed and clipped to the frame brackets",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "front_bumper",
+   "label": "Front bumper",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    1.06,
+    0.82,
+    -0.0
+   ],
+   "exploded": [
+    1.78,
+    0.86,
+    -0.0
+   ],
+   "explode": [
+    0.72,
+    0.04,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "rear_bumper",
+   "label": "Rear bumper",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -1.1,
+    0.84,
+    -0.0
+   ],
+   "exploded": [
+    -1.8,
+    0.88,
+    -0.0
+   ],
+   "explode": [
+    -0.7,
+    0.04,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "bolted to the frame",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "handlebar",
+   "label": "Aluminium taper handlebar · handguards",
+   "group": "BODY",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.262,
+    1.162,
+    -0.0
+   ],
+   "exploded": [
+    0.242,
+    1.882,
+    -0.0
+   ],
+   "explode": [
+    -0.02,
+    0.72,
+    -0.0
+   ],
+   "mounts_to": "steering",
+   "joint": "clamped to the steering column",
+   "source": "REF",
+   "source_note": "outline measured from BRP studio photographs, calibrated on the published dimensions (±10–20 mm)"
+  },
+  {
+   "component": "headlight_l",
+   "label": "Left LED headlight",
+   "group": "ELECTRICAL",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    1.03902,
+    0.85,
+    -0.37
+   ],
+   "exploded": [
+    1.45902,
+    0.91,
+    -0.47
+   ],
+   "explode": [
+    0.42,
+    0.06,
+    -0.1
+   ],
+   "mounts_to": "front_fascia",
+   "joint": "set into the front fascia",
+   "source": "REF",
+   "source_note": "measured from BRP studio photographs"
+  },
+  {
+   "component": "headlight_r",
+   "label": "Right LED headlight",
+   "group": "ELECTRICAL",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    1.03902,
+    0.85,
+    0.37
+   ],
+   "exploded": [
+    1.45902,
+    0.91,
+    0.47
+   ],
+   "explode": [
+    0.42,
+    0.06,
+    0.1
+   ],
+   "mounts_to": "front_fascia",
+   "joint": "set into the front fascia",
+   "source": "REF",
+   "source_note": "measured from BRP studio photographs"
+  },
+  {
+   "component": "taillights",
+   "label": "LED taillights · 4 pods",
+   "group": "ELECTRICAL",
+   "layer": "outer",
+   "delay": 0.05,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -1.08,
+    0.85,
+    -0.0
+   ],
+   "exploded": [
+    -1.48,
+    0.95,
+    -0.0
+   ],
+   "explode": [
+    -0.4,
+    0.1,
+    -0.0
+   ],
+   "mounts_to": "rear_fascia",
+   "joint": "set into the rear fascia",
+   "source": "REF",
+   "source_note": "measured from BRP studio photographs"
+  },
+  {
+   "component": "display",
+   "label": "7.6 in digital display",
+   "group": "ELECTRICAL",
+   "layer": "outer",
+   "delay": 0.0,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    0.312,
+    1.18,
+    -0.0
+   ],
+   "exploded": [
+    0.212,
+    1.48,
+    -0.0
+   ],
+   "explode": [
+    -0.1,
+    0.3,
+    -0.0
+   ],
+   "mounts_to": "pod",
+   "joint": "set into the instrument pod",
+   "source": "REF",
+   "source_note": "measured from BRP studio photographs"
+  },
+  {
+   "component": "battery",
+   "label": "12 V battery (representative position)",
+   "group": "ELECTRICAL",
+   "layer": "engine",
+   "delay": 0.1,
+   "focus": "",
+   "focus_label": false,
+   "origin": [
+    -0.7475,
+    0.7675,
+    -0.0
+   ],
+   "exploded": [
+    -0.8475,
+    1.2675,
+    -0.0
+   ],
+   "explode": [
+    -0.1,
+    0.5,
+    -0.0
+   ],
+   "mounts_to": "frame",
+   "joint": "strapped in its tray (representative position)",
+   "source": "REP",
+   "source_note": "representative: mechanically coherent, not factory data"
+  }
+ ]
+}

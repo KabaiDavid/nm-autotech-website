@@ -12,3 +12,7 @@
 # Photographs (fixed names, re-encoded by `npm run images`)
 /media/*
   Cache-Control: public, max-age=604800
+
+# 3D model (fixed name, rebuilt by `npm run model`): cache a day, then revalidate
+/models/*
+  Cache-Control: public, max-age=86400

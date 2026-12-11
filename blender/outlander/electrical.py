@@ -66,7 +66,7 @@ def headlight(ctx, side):
     tag = 'l' if s > 0 else 'r'
     c = V((fascia_x(s * 0.37, 0.85), s * 0.37, 0.85))
     k = geo.component(ctx, f'headlight_{tag}', 'ELECTRICAL', c,
-                      label=('Left' if s > 0 else 'Right') + ' LED headlight · twin projector + signature light',
+                      label=('Left' if s > 0 else 'Right') + ' LED headlight',
                       explode=(0.42, s * 0.10, 0.06), delay=0.05)
     housing = mirror_outline(poly(HOUSING, 0.012, 72), s)
     o = geo.obj(f'headlight_{tag}_housing', geo.slab(housing, on_front(s, 0.006), on_front(s, -0.020)),

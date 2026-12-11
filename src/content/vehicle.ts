@@ -1,99 +1,111 @@
-import manifest from './vehicle.json';
-import type { FocusSlot } from './components';
-
 /**
- * Content for the scanned-vehicle experience. Active only when the scan
- * GLB exists at build time (see vite.config.ts → __SCAN_AVAILABLE__);
- * until then the site keeps the procedural illustration.
+ * Content for the 3D vehicle: a visual reconstruction of the 2025 Can-Am
+ * Outlander XT-P 1000R, modelled in Blender (blender/) and exported to
+ * public/models/canam-outlander-1000r.glb.
  *
- * Copy here describes assemblies at the level that is true for this
- * vehicle type. Spec rows are intentionally empty: fill them from BRP's
- * published specification for the scanned model year, never from memory.
+ * Every component in the GLB carries its own data as node extras (label,
+ * group, assembled and exploded position, assembly relationship,
+ * provenance), so this file holds only presentation: which components are
+ * labelled when, and the copy of the inspection cards.
+ *
+ * Spec rows quote BRP's published 2025 specification. Where the model is
+ * representative rather than measured (engine internals, frame, suspension
+ * pivot points) the copy says so.
  */
 
-export type ScanLayer = 'body' | 'chassis' | 'engine';
-export interface ScanPart {
-  node: string;
-  layer: ScanLayer;
-  explode: [number, number, number];
-  lateral?: boolean;
-  delay?: number;
-  label?: string;
-  focus?: string;
-  wheel?: boolean;
-  optional?: boolean;
+export interface FocusSlot {
+  /** Matches the `focus` extra of the components shown together. */
+  focus: string;
+  index: string;
+  title: string;
+  body: string;
+  spec: [string, string][];
+  /** Direction from the components towards the camera (normalised at runtime; the Stage works out the distance). */
+  view: [number, number, number];
+  /** Optional workshop photograph shown with the card (media name from media.json). */
+  photo?: { media: string; caption: string };
 }
 
-export const vehicle = manifest.vehicle;
-export const scanAsset = manifest.asset;
-export const scanParts = manifest.parts as ScanPart[];
+export const vehicle = { make: 'Can-Am', model: 'Outlander XT-P 1000R', year: 2025 };
+export const vehicleTitle = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
 
-export const vehicleName = `${vehicle.make} ${vehicle.model}`;
-export const vehicleTitle = vehicle.modelYear ? `${vehicle.modelYear} ${vehicleName}` : vehicleName;
+export const modelAsset = '/models/canam-outlander-1000r.glb';
 
-export const scanFocusSlots: FocusSlot[] = [
+export const focusSlots: FocusSlot[] = [
   {
     focus: 'front-suspension',
     index: '01',
-    title: 'Front suspension',
-    body: 'Upper and lower A-arms on each side locate the front wheels; the shocks control how quickly they move. The geometry here decides steering feel, stability and tyre wear.',
-    spec: [],
-    view: [1.0, 0.3, 0.75],
-    distance: 1.55,
-    anchor: ['susp_front_r', 'shock_front_r'],
-  },
-  {
-    focus: 'wheels',
-    index: '02',
-    title: 'Wheels, tyres & brakes',
-    body: 'Each corner carries a tyre, a rim and a hydraulic disc brake. Wear at any one of them shows up in how the whole machine stops and steers.',
-    spec: [],
-    view: [0.5, 0.3, 1.0],
-    distance: 1.85,
-    anchor: ['wheel_fr', 'brake_fr'],
+    title: 'Front suspension & brakes',
+    body: 'Arched upper and lower A-arms locate each front wheel, a coil-over shock controls how fast it moves, and a twin-piston caliper clamps the disc on the hub. Their geometry and condition decide steering feel, stability, braking and tyre wear.',
+    spec: [
+      ['Type', 'Arched double A-arm, sway bar'],
+      ['Shocks', 'FOX 1.5 PODIUM QS3'],
+      ['Brakes', '214 mm discs, twin-piston calipers'],
+    ],
+    view: [1.0, 0.4, 0.62],
   },
   {
     focus: 'engine',
-    index: '03',
-    title: 'Rotax V-twin & its systems',
-    body: 'A liquid-cooled V-twin sits at the centre of the frame, with intake, exhaust and cooling routed around it. Diagnosis starts by looking at the engine together with everything it breathes through.',
-    spec: [],
-    view: [0.85, 0.5, 0.9],
-    distance: 2.0,
+    index: '02',
+    title: 'Rotax V-twin',
+    body: 'Two cylinders set in a V share one crankshaft. Timing chains drive the camshafts in each head, which open the valves in step with the pistons, and a liquid-cooling circuit keeps temperatures stable. The internal layout shown here is representative.',
+    spec: [
+      ['Engine', 'Rotax 1000R V-twin, 999 cc'],
+      ['Cooling', 'Liquid'],
+      ['Model', 'Internals representative'],
+    ],
+    view: [0.75, 0.6, 1.0],
     photo: { media: 'crankcase-open', caption: 'Workshop photograph · engine teardown on our bench' },
   },
   {
     focus: 'cvt',
-    index: '04',
+    index: '03',
     title: 'CVT',
-    body: 'Power reaches the gearbox through a continuously variable transmission: two pulleys and a belt that change ratio with engine speed and load.',
-    spec: [],
-    view: [0.3, 0.45, 1.0],
-    distance: 1.9,
+    body: 'A rubber belt runs between two variable pulleys. As engine speed rises the primary clutch closes, the belt climbs and the ratio changes continuously. Belt and sheave condition decide how cleanly the power arrives.',
+    spec: [
+      ['Type', 'Continuously variable'],
+      ['Primary clutch', 'pDrive'],
+      ['Wear parts', 'Belt, sheaves'],
+    ],
+    view: [1.0, 0.62, 0.62],
     photo: { media: 'clutch-macro', caption: 'Workshop photograph · clutch side during service' },
   },
   {
     focus: 'driveline',
-    index: '05',
+    index: '04',
     title: 'Driveline',
-    body: 'Prop shafts carry drive forward and back to the differentials; CV axles take it out to each wheel while the suspension moves.',
-    spec: [],
-    view: [0.6, 0.6, 0.9],
-    distance: 2.4,
+    body: 'From the gearbox, propshafts carry drive forward to the front differential and back to the rear gearcase; CV axles take it out to each wheel while the suspension moves.',
+    spec: [
+      ['Front differential', 'Visco-4Lok'],
+      ['Drive', 'Selectable 2WD / 4WD'],
+      ['Gearbox', 'L / H / N / R / P'],
+    ],
+    view: [0.42, 0.85, 1.0],
     photo: { media: 'gearcase-cover', caption: 'Workshop photograph · gearcase' },
+  },
+  {
+    focus: 'breathing',
+    index: '05',
+    title: 'Intake, exhaust & cooling',
+    body: 'Air reaches the engine through the airbox and the electronic throttle body; exhaust leaves through two headers into the muffler; the radiator and fan keep the coolant in range. All three are routed around the engine inside the frame.',
+    spec: [
+      ['Throttle', 'iTC electronic throttle'],
+      ['Exhaust', 'Muffler with spark arrestor'],
+      ['Cooling', 'Radiator & fan'],
+    ],
+    view: [0.5, 0.62, 1.0],
   },
 ];
 
-/** Replaces `[data-scan-copy]` elements' HTML in scan mode. */
-export const scanCopy: Record<string, string> = {
-  'machine.title': `${vehicle.make} ${vehicle.model.replace(/ (\S+)$/, '<br />$1')}.`,
-  'machine.body': 'A full-size 4×4 ATV: frame, suspension, driveline and bodywork built around a Rotax V-twin. Real repair begins with understanding how every part works with the rest.',
-  'surface.title': 'Panels off.<br />Engine exposed.',
-  'surface.body': 'Lift away the bodywork and the structure appears: frame, suspension, driveline — and the engine at the centre of it.',
-  'exploded.title': '<span id="part-count">00</span> assemblies.<br />One machine.',
-  'exploded.body': 'Bodywork, frame, suspension, wheels, brakes, axles, differentials, engine, CVT, intake, exhaust and cooling — each pulled apart along its own axis.',
-  'reassembly.body': 'Taking a machine apart is half the work. Putting it back together is where precision shows.',
-  'stage.note': `3D scan · ${vehicleTitle}`,
-  'footer.trademark': 'Can-Am, Outlander and Rotax are trademarks of BRP. NM AUTOTECH is an independent workshop and is not affiliated with or endorsed by BRP.',
-  'details.title': 'Above, the machine. Here, the work.',
-};
+/** Labelled while the camera approaches the front of the vehicle. */
+export const approachLabels = ['front_bumper', 'headlight_r', 'winch', 'wheel_fr', 'shock_fr', 'front_rack'];
+/** Framed by the camera as it approaches: the front half, then the front-right corner. */
+export const approachWide = ['front_bumper', 'front_fascia', 'lower_fascia', 'front_rack', 'front_fender_l', 'front_fender_r', 'wheel_fl', 'wheel_fr', 'winch', 'handlebar'];
+export const approachClose = ['front_bumper', 'front_fascia', 'headlight_r', 'winch', 'front_fender_r', 'wheel_fr', 'shock_fr', 'arm_upper_fr', 'arm_lower_fr', 'brake_fr'];
+/** Labelled in the exploded overview, in priority order (a label that would overlap an earlier one stands aside). */
+export const overviewLabels = [
+  'frame', 'head_front', 'wheel_fr', 'cvt_cover', 'shock_fr', 'front_diff', 'radiator', 'muffler',
+  'seat', 'airbox', 'front_rack', 'rear_gearcase', 'crankcase_right',
+];
+export const mobileOverviewLabels = ['seat', 'frame', 'wheel_fr', 'head_front', 'cvt_cover', 'front_diff'];
+

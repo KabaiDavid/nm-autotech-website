@@ -163,3 +163,6 @@ dist
 # Raw 3D scan deliveries (hundreds of MB) — archive outside git; only the
 # optimised GLBs in public/models are committed.
 assets-src/models/
+
+# Blender build output (raw GLB before optimisation)
+/build/
