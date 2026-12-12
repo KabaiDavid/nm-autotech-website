@@ -371,7 +371,9 @@ export class Stage {
     };
     grow('left', 'right', w * 0.35, w);
     grow('top', 'bottom', h * 0.35, h);
-    const ix = (area.right - area.left) * (f.margin ?? 0.05) * (portrait ? 0.35 : 1);
+    // portrait screens trade most of the side margin for a larger vehicle, but
+    // keep 4 %: between keys parts are still moving in (reassembly) or out
+    const ix = (area.right - area.left) * (portrait ? Math.max(0.04, (f.margin ?? 0.05) * 0.35) : (f.margin ?? 0.05));
     const iy = (area.bottom - area.top) * 0.05;
     const fit = frameIn(points, centre, dir, verticalFov(k.fov, aspect), aspect, {
       x0: (2 * (area.left + ix)) / w - 1,
